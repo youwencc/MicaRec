@@ -2,6 +2,11 @@
 
 WPF（.NET 8）+ 外部 ffmpeg 进程的轻量屏幕录制工具：自动探测显卡并优先使用硬件编码（NVIDIA NVENC / Intel QSV / AMD AMF），不支持硬编时回退 libx264 软编保底。仅支持 Windows x64。
 
+
+## 作者：B站电脑小百科
+## 作者网站：https://weget.site/
+## QQ:2591735711
+
 ## 特性
 
 - **硬编自动适配**：启动时探测 NVENC / QSV / AMF，按显卡自动选择，软编兜底；
