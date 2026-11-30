@@ -1,0 +1,77 @@
+<Window x:Class="ScreenRecorder.App.Views.RegionSelectorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="#01000000"
+        Topmost="True"
+        ShowInTaskbar="False"
+        WindowStartupLocation="Manual"
+        Left="0" Top="0" Width="100" Height="100"
+        Cursor="Cross"
+        Focusable="True">
+    <Grid x:Name="Root">
+        <!-- 全屏压暗，选区处“挖洞”露出原画面 -->
+        <Path Fill="#99000000" IsHitTestVisible="False">
+            <Path.Data>
+                <CombinedGeometry GeometryCombineMode="Exclude">
+                    <CombinedGeometry.Geometry1>
+                        <RectangleGeometry x:Name="FullRect" Rect="0,0,100,100" />
+                    </CombinedGeometry.Geometry1>
+                    <CombinedGeometry.Geometry2>
+                        <RectangleGeometry x:Name="HoleRect" Rect="0,0,0,0" />
+                    </CombinedGeometry.Geometry2>
+                </CombinedGeometry>
+            </Path.Data>
+        </Path>
+
+        <Canvas IsHitTestVisible="False">
+            <Border x:Name="Frame" BorderBrush="#38BDF8" BorderThickness="2" Visibility="Collapsed" />
+            <Border x:Name="SizeTag" Background="#0EA5E9" CornerRadius="4" Padding="8,3" Visibility="Collapsed">
+                <TextBlock x:Name="SizeText" Foreground="White" FontSize="12" FontFamily="Consolas" />
+            </Border>
+        </Canvas>
+
+        <!-- 预设模式：选区右下角的 继续调整 / 确认 按钮（拖拽完成后出现） -->
+        <Canvas x:Name="ActionsCanvas">
+            <StackPanel x:Name="ActionsPanel" Orientation="Horizontal" Visibility="Collapsed">
+                <Button x:Name="AdjustBtn" Click="OnAdjustClick" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="#374151" CornerRadius="4" Padding="12,5">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  TextBlock.Foreground="White" TextBlock.FontSize="12" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                <Button x:Name="ConfirmBtn" Margin="6,0,0,0" Click="OnConfirmClick" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="#0EA5E9" CornerRadius="4" Padding="12,5">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  TextBlock.Foreground="White" TextBlock.FontSize="12" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </StackPanel>
+        </Canvas>
+
+        <Border Background="#CC111827" CornerRadius="8" Padding="16,10" HorizontalAlignment="Center"
+                VerticalAlignment="Top" Margin="0,40,0,0">
+            <StackPanel>
+                <TextBlock x:Name="HintText" Text="拖拽鼠标框选录制区域　·　Esc / 右键取消" Foreground="White" FontSize="14"
+                           HorizontalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0" HorizontalAlignment="Center">
+                    <TextBlock x:Name="PresetLabel" Foreground="#9CA3AF" FontSize="12"
+                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ComboBox x:Name="PresetBox" Width="210" FontSize="12"
+                              VerticalContentAlignment="Center"
+                              SelectionChanged="OnPresetChanged" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

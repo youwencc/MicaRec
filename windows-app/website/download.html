@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>下载 — MicaRec · 轻录屏</title>
+<meta name="description" content="下载 MicaRec 轻录屏：百度网盘 / 夸克网盘双渠道，免安装、无广告、无水印，支持 Windows 10 / 11。">
+<link rel="stylesheet" href="css/common.css">
+<style>
+  /* ── 下载页专属样式（公共样式见 css/common.css）── */
+  .wrap { max-width: 860px; }
+
+  /* 页头 */
+  header { text-align: center; padding: 58px 0 8px; background: radial-gradient(600px 300px at 50% 0, rgba(62,139,255,.14), transparent); }
+  header h1 { font-size: 34px; }
+  header p { color: var(--sub); font-size: 15px; margin-top: 8px; }
+  .meta { color: var(--sub); font-size: 13px; margin-top: 10px; }
+  .meta span { margin: 0 8px; }
+
+  /* 网盘卡片：左文案右二维码 */
+  .pans { max-width: 640px; margin: 36px auto 0; }
+  .pan {
+    display: flex; align-items: center; gap: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 22px 24px; text-decoration: none; color: var(--text); margin-bottom: 14px;
+    transition: border-color .15s, background .15s;
+  }
+  .pan:hover { border-color: rgba(62,139,255,.55); background: #16203a; }
+  .pan .txt { flex: 1; min-width: 0; }
+  .pan b { display: block; font-size: 18px; margin-bottom: 3px; }
+  .pan span { color: var(--sub); font-size: 13.5px; display: block; }
+  .pan .code { color: #ffd479; font-family: Consolas, "Courier New", monospace; font-size: 14px; }
+  .pan em {
+    display: inline-block; font-style: normal; background: var(--blue); color: #fff;
+    font-size: 14px; font-weight: 500; padding: 9px 20px; border-radius: 9px; margin-top: 12px;
+  }
+  .pan .copied {
+    display: none; font-style: normal; color: #7ee2a0; font-size: 12.5px; margin-left: 10px;
+    background: rgba(126,226,160,.1); border: 1px solid rgba(126,226,160,.35);
+    padding: 3px 10px; border-radius: 7px; vertical-align: middle;
+  }
+  .pan .copied.show { display: inline-block; }
+  .pan .qrbox { flex: none; text-align: center; }
+  .pan .qrbox .qr { display: block; width: 96px; height: 96px; border-radius: 10px; background: #fff; padding: 5px; box-sizing: border-box; }
+  .pan .qrbox i { display: block; font-style: normal; font-size: 11.5px; color: var(--sub); margin-top: 6px; }
+  .stale { text-align: center; color: #64748e; font-size: 13px; margin-top: 8px; }
+  .stale a { color: var(--blue); text-decoration: none; }
+
+  /* 下载后三步上手 */
+  .steps-sec { padding: 52px 0 0; }
+  .steps-sec h2 { text-align: center; font-size: 24px; }
+  .steps-sec .sub2 { text-align: center; color: var(--sub); font-size: 14px; margin: 8px 0 26px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .step b { display: inline-block; font-size: 13px; color: var(--blue); border: 1px solid rgba(62,139,255,.35); border-radius: 8px; padding: 2px 10px; margin-bottom: 12px; font-weight: 500; }
+  .step h3 { font-size: 16px; margin-bottom: 6px; }
+  .step p { color: var(--sub); font-size: 14px; }
+
+  /* 温馨提示 */
+  .note { max-width: 640px; margin: 34px auto 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 22px; color: var(--sub); font-size: 13.5px; line-height: 1.9; }
+  .note b { color: var(--text); }
+  .note a { color: var(--blue); text-decoration: none; }
+
+  /* 窄屏适配 */
+  @media (max-width: 720px) {
+    header { padding-top: 44px; }
+    header h1 { font-size: 28px; }
+    .pans { margin-top: 26px; }
+    .pan { gap: 14px; padding: 16px; }
+    .pan b { font-size: 16px; }
+    .pan em { padding: 8px 16px; }
+    .pan .qrbox .qr { width: 78px; height: 78px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="site-nav"></div>
+
+<header>
+  <div class="wrap">
+    <h1>下载 MicaRec · 轻录屏</h1>
+    <p>选择一个网盘渠道，点击卡片直达下载（自动复制链接），手机扫码也可以保存</p>
+    <div class="meta">v1.26 <span>·</span> 免安装 <span>·</span> 压缩包约 110 MB <span>·</span> 支持 Win10 / Win11</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="pans">
+    <a class="pan" href="https://pan.baidu.com/s/1kV-kDuZ3u7ZI_tJWRhPa6g?pwd=5y31" target="_blank" rel="noopener">
+      <div class="txt">
+        <b>百度网盘</b>
+        <span>文件：免费录屏软件MicaRec轻录屏 · 提取码 <span class="code">5y31</span></span>
+        <em>打开百度网盘下载 →</em><i class="copied">✓ 链接已复制（含提取码）</i>
+      </div>
+      <div class="qrbox">
+        <img class="qr" src="baidu-qr.jpg" alt="百度网盘二维码">
+        <i>扫码保存</i>
+      </div>
+    </a>
+    <a class="pan" href="https://pan.quark.cn/s/85fa707108b6" target="_blank" rel="noopener">
+      <div class="txt">
+        <b>夸克网盘</b>
+        <span>文件：免费录屏软件MicaRec轻录屏</span>
+        <em>打开夸克网盘下载 →</em><i class="copied">✓ 链接已复制</i>
+      </div>
+      <div class="qrbox">
+        <img class="qr" src="quark-qr.png" alt="夸克网盘二维码">
+        <i>扫码保存</i>
+      </div>
+    </a>
+    <p class="stale">两个网盘是同一个文件，哪个快用哪个 · 链接失效？<a href="contact.html">联系我们</a>补发新链接</p>
+  </div>
+
+  <section class="steps-sec">
+    <h2>下载后怎么用</h2>
+    <p class="sub2">免安装，三步开始录制</p>
+    <div class="steps">
+      <div class="step"><b>第 1 步</b><h3>解压压缩包</h3><p>右键下载好的 zip 压缩包，解压到任意位置（建议别放 C 盘）。</p></div>
+      <div class="step"><b>第 2 步</b><h3>双击 MicaRec.exe</h3><p>不用安装、不写注册表，双击即用；删除文件夹就是彻底卸载。</p></div>
+      <div class="step"><b>第 3 步</b><h3>点击开始录制</h3><p>选好范围、音源和画质，点红色按钮开始；录完自动保存。</p></div>
+    </div>
+  </section>
+
+  <div class="note">
+    <b>温馨提示：</b>软件完全免费、无广告、无水印，录制数据不出本机。首次启动会自动检测显卡编码器，
+    无需任何配置。使用中遇到问题，先看<a href="faq.html">常见问题</a>，没解决就<a href="contact.html">联系我们</a>。
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="js/common.js"></script>
+<script>
+// 点击网盘卡片：打开网盘的同时把链接复制到剪贴板（旧浏览器降级 execCommand）
+document.querySelectorAll('.pan').forEach(function (card) {
+  card.addEventListener('click', function () {
+    var url = card.getAttribute('href');
+    var badge = card.querySelector('.copied');
+    var done = function () {
+      if (!badge) return;
+      badge.classList.add('show');
+      setTimeout(function () { badge.classList.remove('show'); }, 2000);
+    };
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, fallback);
+    } else { fallback(); }
+  });
+});
+</script>
+</body>
+</html>

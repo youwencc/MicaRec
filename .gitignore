@@ -1,0 +1,47 @@
+# ===== 私有内容（绝不入库，公开仓库前已隔离）=====
+private/
+.jbagent/
+ai_temp/
+
+# AGENTS.md 为本地 AI 约定，不入库
+AGENTS.md
+
+# ===== 文档：所有 Markdown 不入库，仅保留根 README =====
+*.md
+!/README.md
+
+# ===== 构建产物（锚定根目录，不影响 windows-app/build/ 构建脚本入库）=====
+/build/
+/dist/
+/out/
+/target/
+node_modules/
+vendor/
+bin/
+obj/
+.next/
+.nuxt/
+.output/
+__pycache__/
+*.pyc
+.godot/
+
+# ===== 缓存 / 测试报告 / 日志 =====
+.cache/
+coverage/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+logs/
+*.log
+
+# ===== 系统与编辑器杂项 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+
+# ===== 机密（.example/.template/.dist 模板后缀保留入库）=====
+.env
+.env.local
+.env.*.local

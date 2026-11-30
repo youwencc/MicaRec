@@ -1,0 +1,24 @@
+<Window x:Class="ScreenRecorder.App.Views.RegionNameWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding [region.name.title], Source={StaticResource Loc}}" Width="440" Height="190"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource BgBrush}"
+        FontFamily="./Assets/Fonts/#Noto Sans CJK SC, ./Assets/Fonts/#Noto Sans Symbols 2, ./Assets/Fonts/#Noto Sans Math"
+        FontSize="14" Language="zh-CN">
+    <StackPanel Margin="22,20">
+        <TextBlock Text="{Binding [region.name.label], Source={StaticResource Loc}}"
+                   Foreground="{StaticResource SecondaryBrush}" Margin="0,0,0,8" />
+        <TextBox x:Name="NameBox" Margin="0,0,0,16" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button Style="{StaticResource GhostButton}" Width="110"
+                    Content="{Binding [region.cancel], Source={StaticResource Loc}}" Click="OnCancel" />
+            <Button Grid.Column="1" Style="{StaticResource ActionButton}" Width="110" Margin="10,0,0,0"
+                    Content="{Binding [region.confirm], Source={StaticResource Loc}}" Click="OnOk" IsDefault="True" />
+        </Grid>
+    </StackPanel>
+</Window>

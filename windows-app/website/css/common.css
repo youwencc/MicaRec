@@ -1,0 +1,46 @@
+/* ─────────────────────────────────────────────────────────────
+   MicaRec 官网公共样式（全站引用）：变量 / 基础排版 / 页头导航 / 页脚
+   页面专属样式写在各页自己的 <style> 里，可覆盖此处的公共规则
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --bg: #0b101d; --bg2: #101828; --card: #131c2e; --line: #23304a;
+  --text: #e8edf6; --sub: #93a1b8; --blue: #3e8bff; --red: #dd4653;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  line-height: 1.6;
+}
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+/* 页头导航占位：注入前预留高度，避免内容跳动 */
+#site-nav { min-height: 60px; }
+
+/* 导航（common.js 注入 #site-nav） */
+nav { position: sticky; top: 0; z-index: 10; background: rgba(11,16,29,.82); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; }
+.brand img { width: 26px; height: 26px; }
+.navlinks { display: flex; align-items: center; gap: 20px; }
+.navlinks > a { color: var(--sub); text-decoration: none; font-size: 14px; transition: color .15s; }
+.navlinks > a:hover { color: var(--text); }
+.navlinks > a.on { color: var(--text); font-weight: 500; }
+/* 语言切换：小号胶囊（不是普通菜单项），与菜单拉开一点间距、更贴右缘 */
+.lang-sw { display: inline-flex; align-items: center; margin-left: 10px; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang-sw a { padding: 3px 10px; font-size: 12px; line-height: 1.4; color: var(--sub); text-decoration: none; transition: color .15s, background .15s; }
+.lang-sw a:hover { color: var(--text); }
+.lang-sw a.on { background: rgba(62,139,255,.18); color: var(--text); }
+.lang-sw a + a { border-left: 1px solid var(--line); }
+
+/* 页脚（common.js 注入 #site-footer） */
+footer { margin-top: 70px; border-top: 1px solid var(--line); padding: 30px 0 40px; text-align: center; color: var(--sub); font-size: 13px; }
+footer a { color: var(--blue); text-decoration: none; margin: 0 6px; }
+footer .thanks { max-width: 560px; margin: 14px auto 0; color: #64748e; font-size: 12.5px; line-height: 1.8; }
+
+/* 窄屏：隐藏普通菜单项，保留"软件下载"与语言切换 */
+@media (max-width: 720px) {
+  .navlinks { gap: 12px; }
+  .navlinks > a:not(.keep) { display: none; }
+}

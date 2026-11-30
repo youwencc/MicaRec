@@ -1,0 +1,841 @@
+<Window x:Class="ScreenRecorder.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:ScreenRecorder.App.Controls"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="{Binding [sw.title], Source={StaticResource Loc}}" Width="880" Height="980"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        Background="{StaticResource BgGradientBrush}"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        FontFamily="./Assets/Fonts/#Noto Sans CJK SC, ./Assets/Fonts/#Noto Sans Symbols 2, ./Assets/Fonts/#Noto Sans Math" FontSize="13" Language="zh-CN">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="42" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1"
+                            CornerRadius="0" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- 快捷键行：说明居左、输入框贴右，同一行对齐；总开关关闭时整行半透明 -->
+        <Style x:Key="HotkeyRow" TargetType="Grid">
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HotkeysEnabled}" Value="False">
+                    <Setter Property="Opacity" Value="0.45" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="HotkeyLabel" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{StaticResource SecondaryBrush}" />
+        </Style>
+        <!-- 快捷键输入框右侧的简短作用提示 -->
+        <Style x:Key="HotkeyTip" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <!-- 行内字段标签：13px 弱化灰、右侧间距 -->
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <!-- 卡片标题：主题色条 + SemiBold，为每张卡片建立视觉锚点 -->
+        <Style x:Key="CardTitle" TargetType="ContentControl">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <Rectangle Width="3" Height="14" RadiusX="1.5" RadiusY="1.5"
+                                       Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"
+                                       Margin="0,1,8,0" />
+                            <ContentPresenter TextElement.FontSize="15" TextElement.FontWeight="Bold"
+                                              TextElement.Foreground="{StaticResource TextBrush}"
+                                              VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- 底部“保存设置”：柔和主色（半透明蓝底 + 淡蓝字 + 细蓝边），hover 才变实色，避免高饱和蓝块在深色卡片风里突兀 -->
+        <Style x:Key="SoftPrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Padding" Value="24,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="#593E8BFF" BorderThickness="1"
+                                CornerRadius="{StaticResource RadiusSm}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentBrush}" />
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                <Setter TargetName="bd" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#3E8BFF" BlurRadius="16" ShadowDepth="3"
+                                                          Direction="270" Opacity="0.4" />
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="RenderTransform">
+                                    <Setter.Value><TranslateTransform Y="1" /></Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- 底部“取消”：安静的文字按钮（透明底、无边框、弱化文字），hover 才浮现底色；
+             与右侧的“保存设置”主按钮形成清晰主次，不再像两个并列的实心块 -->
+        <Style x:Key="QuietButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource SecondaryBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="22,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                CornerRadius="{StaticResource RadiusSm}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource HoverBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource BgInputBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- 系统日志列表：透明底 + 去掉默认蓝底高亮，条目文字按级别着色 -->
+        <Style x:Key="LogListBox" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="2" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="6,4" />
+                        <Setter Property="Focusable" Value="False" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="bd" Background="Transparent" CornerRadius="3"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="bd" Property="Background" Value="{StaticResource HoverBrush}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 下拉项：名称 + 后面跟一句灰色简短说明（Hint 为空则不显示说明） -->
+        <DataTemplate x:Key="ChoiceWithHintTemplate">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,1">
+                <TextBlock Text="{Binding Display}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Hint}" VerticalAlignment="Center"
+                           Margin="8,0,0,0" FontSize="11"
+                           Foreground="{StaticResource MutedBrush}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Hint}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Hint}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <!-- 不透明窗口：渐变背景 + DWM 圆角/投影；字色与层级由 App.xaml 令牌统一 -->
+    <Border Background="Transparent" BorderThickness="0" CornerRadius="0">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="42" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- 自定义标题栏：Logo + 标题 + 关闭按钮（可拖拽区域由 WindowChrome 提供） -->
+            <Border Background="#08FFFFFF"
+                    BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+                        <Image Source="/Assets/micarec.png" Width="19" Height="19" Margin="0,0,9,0"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                        <TextBlock Text="MicaRec · 轻录屏" FontSize="15" FontWeight="Bold"
+                                   Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding [sw.title], Source={StaticResource Loc}}" FontSize="13"
+                                   Foreground="{StaticResource SecondaryBrush}" VerticalAlignment="Center"
+                                   Margin="10,1,0,0" />
+                    </StackPanel>
+                    <Button Style="{StaticResource TitleCloseButton}" Content="&#xE8BB;" HorizontalAlignment="Right"
+                            Margin="0,0,6,0"
+                            ToolTip="{Binding [mw.close.tip], Source={StaticResource Loc}}"
+                            Click="OnClose" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                </Grid>
+            </Border>
+
+            <!-- 双列卡片布局：左列=输出与设备（保存位置 / 麦克风 / 摄像头），右列=应用（行为/快捷键）；
+                 主界面已有的设置项不在此重复；高级/日志横跨底部 -->
+            <ScrollViewer x:Name="ContentScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <!-- 内容根必须 Top 对齐：默认 Stretch 会被 ScrollContentPresenter 拉伸到视口全高，
+                     导致 ActualHeight 恒等于视口高、窗口高度贴合逻辑永远算出"无需收缩" -->
+                <Grid VerticalAlignment="Top" Grid.IsSharedSizeScope="True">
+                    <StackPanel Margin="24,16,24,14">
+
+                    <!-- 分卡片组织：每张卡自带受光边与投影，节与节靠卡片本身分层 -->
+                        <StackPanel>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- ═══════════ 左列：输出与设备 —— 主界面已有的项（范围 / 画质 / 音频开关）
+                             不再重复出现在这里，设置页只承担低频的设备级选择 ═══════════ -->
+                        <StackPanel Grid.Column="0">
+                            <!-- 保存与输出：主界面只给画质/帧率/格式，保存路径与 GIF 宽度这类低频项留在这里 -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel IsEnabled="{Binding CanEditOptions}">
+                                    <TextBlock Style="{StaticResource SectionTitle}"
+                                               Text="{Binding [sw.save], Source={StaticResource Loc}}" />
+
+                                    <!-- 保存至：路径独占一行，操作按钮收在下一行左端 -->
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="FormLabel" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,10,0"
+                                                   VerticalAlignment="Center"
+                                                   Text="{Binding [mw.saveto], Source={StaticResource Loc}}" />
+                                        <TextBox Grid.Column="1" VerticalAlignment="Center"
+                                                 ToolTip="{Binding Options.SaveDirectory}"
+                                                 Text="{Binding Options.SaveDirectory, UpdateSourceTrigger=LostFocus}" />
+                                        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal"
+                                                    HorizontalAlignment="Left" Margin="0,8,0,0">
+                                            <Button Style="{StaticResource GhostButton}" Height="30" Padding="18,0"
+                                                    Content="{Binding [mw.browse], Source={StaticResource Loc}}"
+                                                    Command="{Binding Options.BrowseCommand}" />
+                                            <Button Style="{StaticResource GhostButton}" Height="30" Padding="18,0"
+                                                    Margin="8,0,0,0"
+                                                    Content="{Binding [mw.opendirectory], Source={StaticResource Loc}}"
+                                                    ToolTip="{Binding Options.SaveDirectory}"
+                                                    Command="{Binding Options.OpenDirectoryCommand}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- GIF 专有：缩放宽度（选中 GIF 格式时显示） -->
+                                    <Grid Margin="0,12,0,0"
+                                          Visibility="{Binding Options.IsGif, Converter={StaticResource BoolToVis}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="100" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,10,0"
+                                                   Text="{Binding [mw.gif.width], Source={StaticResource Loc}}" />
+                                        <ComboBox Grid.Column="1" ItemsSource="{Binding Options.GifWidthChoices}"
+                                                  DisplayMemberPath="Display" SelectedValuePath="Value"
+                                                  SelectedValue="{Binding Options.GifWidth}" />
+                                        <TextBlock Grid.Column="2" Margin="10,0,0,0" FontSize="13"
+                                                   Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
+                                                   Text="{Binding [mw.gif.width.tip], Source={StaticResource Loc}}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 音频与摄像头设备：主界面只放三个开关，具体设备在这里选；
+                                 麦克风与摄像头都关掉时整卡收起，不留一张空卡 -->
+                            <Border>
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding Options.CaptureMicrophone}" Value="False" />
+                                                    <Condition Binding="{Binding Options.CaptureCamera}" Value="False" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel IsEnabled="{Binding CanEditOptions}">
+                                    <TextBlock Style="{StaticResource SectionTitle}"
+                                               Text="{Binding [sw.devices], Source={StaticResource Loc}}" />
+
+                                    <!-- 麦克风设备 -->
+                                    <Grid IsEnabled="{Binding Options.AudioEnabled}"
+                                          Visibility="{Binding Options.CaptureMicrophone, Converter={StaticResource BoolToVis}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="FormLabel" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,10,0"
+                                                   VerticalAlignment="Center"
+                                                   Text="{Binding [mw.audio.mic], Source={StaticResource Loc}}" />
+                                        <ComboBox Grid.Column="1"
+                                                  ItemsSource="{Binding Options.Microphones}"
+                                                  DisplayMemberPath="Display" SelectedValuePath="Value"
+                                                  SelectedValue="{Binding Options.SelectedMicrophone}" />
+                                    </Grid>
+
+                                    <!-- 摄像头设备 + 小窗位置 -->
+                                    <StackPanel IsEnabled="{Binding Options.CameraEnabled}"
+                                                Visibility="{Binding Options.CaptureCamera, Converter={StaticResource BoolToVis}}">
+                                        <Grid Margin="0,10,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="FormLabel" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,10,0"
+                                                       VerticalAlignment="Center"
+                                                       Text="{Binding [mw.audio.camera], Source={StaticResource Loc}}" />
+                                            <ComboBox Grid.Column="1"
+                                                      ItemsSource="{Binding Options.Cameras}"
+                                                      SelectedItem="{Binding Options.SelectedCamera}" />
+                                        </Grid>
+                                        <Grid Margin="0,10,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="FormLabel" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource FieldLabel}"
+                                                       ToolTip="{Binding [mw.campos.tip], Source={StaticResource Loc}}"
+                                                       Margin="0,0,10,0"
+                                                       VerticalAlignment="Center"
+                                                       Text="{Binding [mw.campos], Source={StaticResource Loc}}" />
+                                            <ComboBox Grid.Column="1" MaxWidth="220" HorizontalAlignment="Left"
+                                                      ItemsSource="{Binding Options.CameraPositionChoices}"
+                                                      DisplayMemberPath="Display" SelectedValuePath="Value"
+                                                      SelectedValue="{Binding Options.CameraPosition}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <!-- 行为 + 语言：与保存/设备同列（右列留给行高更大的快捷键） -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding [sw.behavior], Source={StaticResource Loc}}" />
+                                    <CheckBox Content="{Binding [sw.minonrec], Source={StaticResource Loc}}" Margin="0,0,0,10"
+                                              IsChecked="{Binding MinimizeOnRecord}" />
+                                    <CheckBox Content="{Binding [sw.closetotray], Source={StaticResource Loc}}"
+                                              IsChecked="{Binding CloseToTray}" />
+
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="FormLabel" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,10,0"
+                                                   VerticalAlignment="Center"
+                                                   Text="{Binding [sw.language], Source={StaticResource Loc}}" />
+                                        <ComboBox Grid.Column="1" Width="200" HorizontalAlignment="Right"
+                                                  ItemsSource="{Binding LanguageChoices}"
+                                                  DisplayMemberPath="Display" SelectedValuePath="Value"
+                                                  SelectedValue="{Binding Language}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ═══════════ 右列：全局快捷键 ═══════════ -->
+                        <StackPanel Grid.Column="2">
+
+                            <!-- 全局快捷键：单独成卡，快捷键这类“输入区”不和开关混在一张卡里 -->
+                            <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                            <StackPanel>
+                                    <Grid Margin="0,0,0,10">
+                                        <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,0"
+                                                   Text="{Binding [sw.hotkeys], Source={StaticResource Loc}}" />
+                                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Right"
+                                                VerticalAlignment="Top" Margin="0,-4,0,0"
+                                                Content="{Binding [sw.hk.reset], Source={StaticResource Loc}}"
+                                                ToolTip="{Binding [sw.hk.reset.tip], Source={StaticResource Loc}}"
+                                                Command="{Binding ResetHotkeysCommand}" />
+                                    </Grid>
+
+                                    <CheckBox Content="{Binding [sw.hk.enable], Source={StaticResource Loc}}" Margin="0,0,0,14"
+                                              IsChecked="{Binding HotkeysEnabled}" />
+
+                                    <!-- 每行：名称 + 快捷键输入框 + 右侧简短作用提示 -->
+                                    <Grid Style="{StaticResource HotkeyRow}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource HotkeyLabel}"
+                                                   Text="{Binding [sw.hk.start], Source={StaticResource Loc}}" />
+                                        <controls:HotkeyBox Grid.Column="1" Width="160" Margin="8,0,12,0" HotkeyValue="{Binding HotkeyStart}" />
+                                        <TextBlock Grid.Column="2" Style="{StaticResource HotkeyTip}"
+                                                   ToolTip="{Binding [sw.hk.start.tip], Source={StaticResource Loc}}"
+                                                   Text="{Binding [sw.hk.start.tip], Source={StaticResource Loc}}" />
+                                    </Grid>
+
+                                    <Grid Style="{StaticResource HotkeyRow}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource HotkeyLabel}"
+                                                   Text="{Binding [sw.hk.pause], Source={StaticResource Loc}}" />
+                                        <controls:HotkeyBox Grid.Column="1" Width="160" Margin="8,0,12,0" HotkeyValue="{Binding HotkeyPause}" />
+                                        <TextBlock Grid.Column="2" Style="{StaticResource HotkeyTip}"
+                                                   ToolTip="{Binding [sw.hk.pause.tip], Source={StaticResource Loc}}"
+                                                   Text="{Binding [sw.hk.pause.tip], Source={StaticResource Loc}}" />
+                                    </Grid>
+
+                                    <Grid Style="{StaticResource HotkeyRow}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource HotkeyLabel}"
+                                                   Text="{Binding [sw.hk.stop], Source={StaticResource Loc}}" />
+                                        <controls:HotkeyBox Grid.Column="1" Width="160" Margin="8,0,12,0" HotkeyValue="{Binding HotkeyStop}" />
+                                        <TextBlock Grid.Column="2" Style="{StaticResource HotkeyTip}"
+                                                   ToolTip="{Binding [sw.hk.stop.tip], Source={StaticResource Loc}}"
+                                                   Text="{Binding [sw.hk.stop.tip], Source={StaticResource Loc}}" />
+                                    </Grid>
+
+                                    <TextBlock FontSize="13" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+                                               Margin="0,4,0,0"
+                                               Text="{Binding [sw.hk.hint], Source={StaticResource Loc}}" />
+                            </StackPanel>
+
+                            <!-- 卡脚：配置文件路径收在快捷键卡底部，不再靠贴底留白撑高度 -->
+                            <Border BorderThickness="0,1,0,0" BorderBrush="{StaticResource HairlineBrush}"
+                                    Padding="0,10,0,0" Margin="0,14,0,0">
+                                <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Text="{Binding [sw.cfgpath], Source={StaticResource Loc}}" />
+                            </Border>
+                            </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                            <!-- 高级设置 + 系统日志：合并成一张卡，两个可折叠节，节间用发丝线分隔 -->
+                            <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                            <Expander x:Name="AdvancedExpander" IsExpanded="True" Margin="0">
+                            <Expander.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <ContentControl Style="{StaticResource CardTitle}"
+                                                    VerticalAlignment="Center"
+                                                    Content="{Binding [mw.advanced], Source={StaticResource Loc}}" />
+                                    <TextBlock Margin="10,0,0,1" VerticalAlignment="Center" FontSize="11"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               Text="{Binding [mw.advanced.sub], Source={StaticResource Loc}}" />
+                                </StackPanel>
+                            </Expander.Header>
+                            <StackPanel>
+                                <!-- 鼠标 -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="FormLabel" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,10,0"
+                                               VerticalAlignment="Center"
+                                               Text="{Binding [mw.mouse], Source={StaticResource Loc}}" />
+                                    <!-- 用 WrapPanel：窗口够宽时说明与开关同一行，不够宽时自动落到下一行，不会被挤掉 -->
+                                    <WrapPanel Grid.Column="1" Orientation="Horizontal">
+                                        <CheckBox Margin="0,0,18,0"
+                                                  Content="{Binding [mw.cursor], Source={StaticResource Loc}}"
+                                                  ToolTip="{Binding [mw.cursor.tip], Source={StaticResource Loc}}"
+                                                  IsChecked="{Binding Options.ShowCursor}" />
+                                        <CheckBox Margin="0,0,18,0"
+                                                  Content="{Binding [mw.clickfx], Source={StaticResource Loc}}"
+                                                  ToolTip="{Binding [mw.clickfx.tip], Source={StaticResource Loc}}"
+                                                  IsChecked="{Binding Options.ClickEffect}" />
+                                        <CheckBox Content="{Binding [mw.autozoom], Source={StaticResource Loc}}"
+                                                  ToolTip="{Binding [mw.autozoom.tip], Source={StaticResource Loc}}"
+                                                  IsChecked="{Binding Options.AutoZoom}" />
+                                        <!-- 自动放大的生效条件放在开关旁，不用悬停也能看到 -->
+                                        <TextBlock Margin="12,0,0,0" VerticalAlignment="Center"
+                                                   MaxWidth="360" TextWrapping="Wrap"
+                                                   FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                                   Text="{Binding [mw.autozoom.hint], Source={StaticResource Loc}}" />
+                                    </WrapPanel>
+                                </Grid>
+
+                                <!-- 点击特效自定义：开关打开时显示。左侧样式/颜色/大小/深浅，右侧实时预览
+                                     （预览与录制覆盖层共用同一渲染器，所见即所得）。
+                                     预览高度与左侧两行内容对齐，行距全面收紧，避免撑出大片空白 -->
+                                <Grid Margin="0,5,0,0"
+                                      Visibility="{Binding Options.ClickEffect, Converter={StaticResource BoolToVis}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Grid Grid.Column="0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <!-- 样式 -->
+                                        <TextBlock Style="{StaticResource FieldLabel}"
+                                                   Text="{Binding [mw.clickfx.style], Source={StaticResource Loc}}" />
+                                        <ComboBox Grid.Column="1" Width="150" HorizontalAlignment="Left"
+                                                  ItemsSource="{Binding Options.ClickStyleChoices}"
+                                                  DisplayMemberPath="Display" SelectedValuePath="Value"
+                                                  SelectedValue="{Binding Options.ClickStyle}" />
+
+                                        <!-- 颜色 / 光圈大小 / 特效深浅：同一行 -->
+                                        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,9,0,0">
+                                            <TextBlock Style="{StaticResource FieldLabel}"
+                                                       Text="{Binding [mw.clickfx.left], Source={StaticResource Loc}}" />
+                                            <controls:ColorPickerBox Margin="8,0,0,0" VerticalAlignment="Center"
+                                                                     SelectedColor="{Binding Options.ClickLeftColor}" />
+                                            <TextBlock Style="{StaticResource FieldLabel}" Margin="16,0,0,0"
+                                                       Text="{Binding [mw.clickfx.right], Source={StaticResource Loc}}" />
+                                            <controls:ColorPickerBox Margin="8,0,0,0" VerticalAlignment="Center"
+                                                                     SelectedColor="{Binding Options.ClickRightColor}" />
+
+                                            <TextBlock Style="{StaticResource FieldLabel}" Margin="14,0,0,0"
+                                                       ToolTip="{Binding [mw.clickfx.size.tip], Source={StaticResource Loc}}"
+                                                       Text="{Binding [mw.clickfx.size], Source={StaticResource Loc}}" />
+                                            <Slider Width="96" Margin="8,0,0,0" VerticalAlignment="Center" Minimum="50" Maximum="250"
+                                                    TickFrequency="5" IsSnapToTickEnabled="True"
+                                                    ToolTip="{Binding [mw.clickfx.size.tip], Source={StaticResource Loc}}"
+                                                    Value="{Binding Options.ClickHaloSize}" />
+                                            <TextBlock Margin="8,0,0,0" MinWidth="34" FontSize="11"
+                                                       Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
+                                                       Text="{Binding Options.ClickHaloSize, StringFormat={}{0}%}" />
+
+                                            <TextBlock Style="{StaticResource FieldLabel}" Margin="14,0,0,0"
+                                                       ToolTip="{Binding [mw.clickfx.intensity.tip], Source={StaticResource Loc}}"
+                                                       Text="{Binding [mw.clickfx.intensity], Source={StaticResource Loc}}" />
+                                            <Slider Width="96" Margin="8,0,0,0" VerticalAlignment="Center" Minimum="30" Maximum="100"
+                                                    TickFrequency="5" IsSnapToTickEnabled="True"
+                                                    ToolTip="{Binding [mw.clickfx.intensity.tip], Source={StaticResource Loc}}"
+                                                    Value="{Binding Options.ClickIntensity}" />
+                                            <TextBlock Margin="8,0,0,0" MinWidth="34" FontSize="11"
+                                                       Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
+                                                       Text="{Binding Options.ClickIntensity, StringFormat={}{0}%}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- 实时预览：高度对齐左侧两行内容（~70px），顶对齐避免被拉伸出上下富余 -->
+                                    <Border Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Top"
+                                            Background="{StaticResource BgGradientBrush}"
+                                            BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                                            CornerRadius="8"
+                                            ToolTip="{Binding [mw.clickfx.preview.tip], Source={StaticResource Loc}}">
+                                        <controls:ClickEffectPreviewPanel x:Name="ClickEffectPreview"
+                                                                          Width="132" Height="70" ClipToBounds="True" />
+                                    </Border>
+                                </Grid>
+
+                                <!-- 编码器：偏好 + 内联检测状态 + 重新检测。
+                                     各选项名后自带「可用 / 不可用」后缀，不再另列一张四路清单 -->
+                                <Border x:Name="EncoderRowHost" BorderThickness="1" CornerRadius="4"
+                                        BorderBrush="Transparent" Padding="6,6,6,8" Margin="-6,10,-6,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="FormLabel" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,10,0"
+                                                   VerticalAlignment="Center"
+                                                   Text="{Binding [mw.encoder], Source={StaticResource Loc}}" />
+                                        <ComboBox Grid.Column="1" ItemsSource="{Binding Options.EncoderChoices}"
+                                                  SelectedValuePath="Value" ItemTemplate="{StaticResource ChoiceWithHintTemplate}"
+                                                  SelectedValue="{Binding Options.EncoderPreference}" />
+                                        <!-- 状态词只在探测进行中露出来提示“检测中…”；探测完成后
+                                             各选项名后已自带（可用/不可用），这里不再重复显示 -->
+                                        <TextBlock Grid.Column="2" Margin="10,0,0,0" VerticalAlignment="Center"
+                                                   FontSize="13" FontWeight="Bold"
+                                                   Text="{Binding EncoderStatusText}"
+                                                   Foreground="{Binding EncoderStatusBrush}"
+                                                   Visibility="{Binding IsDetecting, Converter={StaticResource BoolToVis}}" />
+                                        <Button Grid.Column="3" Style="{StaticResource GhostButton}"
+                                                Content="{Binding [mw.redetect], Source={StaticResource Loc}}"
+                                                Margin="10,0,0,0" Command="{Binding DetectCommand}" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- 视频编码格式：H.264 兼容性最好，HEVC / AV1 体积更小但需较新显卡。
+                                     说明已写在每个选项内，行尾不再重复，避免两段灰字挤在一起 -->
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="FormLabel" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,10,0"
+                                               VerticalAlignment="Center"
+                                               Text="{Binding [mw.codec], Source={StaticResource Loc}}" />
+                                    <ComboBox Grid.Column="1" MaxWidth="320" HorizontalAlignment="Left"
+                                              ItemsSource="{Binding Options.CodecChoices}"
+                                              SelectedValuePath="Value" ItemTemplate="{StaticResource ChoiceWithHintTemplate}"
+                                              SelectedValue="{Binding Options.VideoCodec}" />
+                                </Grid>
+
+                                <!-- 文件大小拆分（GIF 不支持，自动禁用） -->
+                                <Grid Margin="0,12,0,0" IsEnabled="{Binding Options.CanSplit}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="FormLabel" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,10,0"
+                                               VerticalAlignment="Center"
+                                               Text="{Binding [mw.split], Source={StaticResource Loc}}" />
+                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding Options.SplitSizeChoices}"
+                                              DisplayMemberPath="Display" SelectedValuePath="Value"
+                                              SelectedValue="{Binding Options.SplitSizeMb}" />
+                                    <TextBlock Grid.Column="2" Margin="12,0,0,0" FontSize="11" TextWrapping="Wrap"
+                                               Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
+                                               Text="{Binding [mw.split.tip], Source={StaticResource Loc}}" />
+                                </Grid>
+
+                                <!-- 文件名前缀 -->
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="FormLabel" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,10,0"
+                                               VerticalAlignment="Center"
+                                               Text="{Binding [mw.filename], Source={StaticResource Loc}}" />
+                                    <TextBox Grid.Column="1" HorizontalAlignment="Stretch"
+                                             Text="{Binding Options.FilePrefix, UpdateSourceTrigger=LostFocus}" />
+                                    <TextBlock Grid.Column="2" Margin="12,0,0,0" FontSize="11" TextWrapping="Wrap"
+                                               Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
+                                               Text="{Binding [mw.filename.tip], Source={StaticResource Loc}}" />
+                                </Grid>
+
+                                <!-- 常用区域：框选后“存为常用”，之后下拉一键套用；✕ 删除选中项。
+                                     主界面只放“选择区域”，预设管理属于低频操作，收在高级里 -->
+                                <Grid Margin="0,12,0,0"
+                                      Visibility="{Binding Options.HasSavedRegions, Converter={StaticResource BoolToVis}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="FormLabel" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,10,0"
+                                               VerticalAlignment="Center"
+                                               Text="{Binding [mw.region.saved], Source={StaticResource Loc}}" />
+                                    <ComboBox x:Name="SavedRegionBox" Grid.Column="1" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding Options.SavedRegions}"
+                                              SelectedItem="{Binding Options.PickedSavedRegion}">
+                                        <!-- 自定义 ComboBox 模板下 SelectionBoxItem 不走 DisplayMemberPath，
+                                             这里显式给 ItemTemplate 才能显示区域名 -->
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <Button Grid.Column="2" Style="{StaticResource GhostButton}" Height="32" Padding="14,0"
+                                            Margin="8,0,0,0"
+                                            Content="{Binding [mw.region.save], Source={StaticResource Loc}}"
+                                            ToolTip="{Binding [mw.region.save.tip], Source={StaticResource Loc}}"
+                                            Command="{Binding Options.SaveCurrentRegionCommand}"
+                                            IsEnabled="{Binding Options.HasRegion}" />
+                                    <Button Grid.Column="3" Style="{StaticResource GhostButton}" Height="32" Width="38" Padding="0"
+                                            Margin="8,0,0,0"
+                                            Content="✕"
+                                            ToolTip="{Binding [mw.region.delete.tip], Source={StaticResource Loc}}"
+                                            Command="{Binding Options.DeleteSavedRegionCommand}"
+                                            CommandParameter="{Binding SelectedItem, ElementName=SavedRegionBox}"
+                                            IsEnabled="{Binding Options.HasPickedSavedRegion}" />
+                                    <TextBlock Grid.Column="4" Margin="12,0,0,0" FontSize="11" TextWrapping="Wrap"
+                                               Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
+                                               Text="{Binding [mw.region.saved.tip], Source={StaticResource Loc}}" />
+                                </Grid>
+
+                            </StackPanel>
+                        </Expander>
+
+                            <Border Style="{StaticResource SectionDivider}" />
+
+                            <!-- 系统日志：默认收起（展开才增加约 260px，不影响上方设置项排布）。
+                                 有错误时标题旁标红数量，收起状态也能看到异常；展开后可查看、复制、导出 -->
+                            <Expander x:Name="LogExpander" IsExpanded="False" Margin="0">
+                                <Expander.Header>
+                                    <StackPanel Orientation="Horizontal">
+                                        <ContentControl Style="{StaticResource CardTitle}"
+                                                        Content="{Binding [sw.log], Source={StaticResource Loc}}" />
+                                        <Border Margin="10,1,0,0" Padding="8,2" CornerRadius="9"
+                                                VerticalAlignment="Top" Background="#33FF3B4E"
+                                                Visibility="{Binding SystemLog.HasErrors, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding SystemLog.ErrorText}" FontSize="11"
+                                                       FontWeight="SemiBold" Foreground="#FF3B4E"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                    </StackPanel>
+                                </Expander.Header>
+                                <StackPanel>
+                                    <TextBlock FontSize="11" TextWrapping="Wrap" Margin="0,0,0,10"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               Text="{Binding [sw.log.hint], Source={StaticResource Loc}}" />
+
+                                    <!-- 概览居左、四个操作贴右，与上方卡片同一行内对齐惯例 -->
+                                    <Grid Margin="0,0,0,8">
+                                        <TextBlock Text="{Binding SystemLog.Summary}" FontSize="11"
+                                                   Foreground="{StaticResource SecondaryBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Style="{StaticResource GhostButton}"
+                                                    Content="{Binding [sw.log.copy], Source={StaticResource Loc}}"
+                                                    ToolTip="{Binding [sw.log.copy], Source={StaticResource Loc}}"
+                                                    Command="{Binding SystemLog.CopyLogCommand}" />
+                                            <Button Style="{StaticResource GhostButton}" Margin="8,0,0,0"
+                                                    Content="{Binding [sw.log.export], Source={StaticResource Loc}}"
+                                                    ToolTip="{Binding [sw.log.export], Source={StaticResource Loc}}"
+                                                    Command="{Binding SystemLog.ExportLogCommand}" />
+                                            <Button Style="{StaticResource GhostButton}" Margin="8,0,0,0"
+                                                    Content="{Binding [sw.log.folder], Source={StaticResource Loc}}"
+                                                    ToolTip="{Binding [sw.log.folder], Source={StaticResource Loc}}"
+                                                    Command="{Binding SystemLog.OpenLogFolderCommand}" />
+                                            <Button Style="{StaticResource GhostButton}" Margin="8,0,0,0"
+                                                    Content="{Binding [sw.log.clear], Source={StaticResource Loc}}"
+                                                    ToolTip="{Binding [sw.log.clear.tip], Source={StaticResource Loc}}"
+                                                    Command="{Binding SystemLog.ClearLogCommand}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- 固定高度：列表自身滚动，不把设置窗口撑得更高 -->
+                                    <Border Height="200" Background="{StaticResource BgInputBrush}"
+                                            BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                                            CornerRadius="6">
+                                        <Grid>
+                                            <ListBox Style="{StaticResource LogListBox}"
+                                                     ItemsSource="{Binding SystemLog.Entries}"
+                                                     VirtualizingPanel.IsVirtualizing="True">
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel ToolTip="{Binding Full}">
+                                                            <TextBlock FontFamily="{StaticResource MonoFontFamily}"
+                                                                       FontSize="11" Text="{Binding Line}"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       Foreground="{Binding LevelBrush}" />
+                                                            <TextBlock Margin="0,2,0,0" FontSize="11"
+                                                                       Text="{Binding Detail}"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       Foreground="{Binding DetailBrush}"
+                                                                       Visibility="{Binding HasDetail, Converter={StaticResource BoolToVis}}" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                            <TextBlock Text="{Binding [sw.log.empty], Source={StaticResource Loc}}"
+                                                       FontSize="13" Foreground="{StaticResource MutedBrush}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       Visibility="{Binding SystemLog.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                                        </Grid>
+                                    </Border>
+
+                                    <TextBlock Margin="0,6,0,0" FontSize="11" TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               Text="{Binding SystemLog.StatusText}"
+                                               Visibility="{Binding SystemLog.StatusText, Converter={StaticResource NotEmptyToVis}}" />
+                                </StackPanel>
+                            </Expander>
+                            </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+
+            <!-- 底部按钮区：固定窗口底部、靠右对齐（Windows 对话框惯例，主按钮居最右）；
+                 “返回”（Esc，回滚本次改动并回到主界面）+ “保存设置”（回车，改动已即时生效，此处确认关闭） -->
+            <Border Grid.Row="2" Background="#05FFFFFF"
+                    BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,1,0,0"
+                    Padding="24,11,24,12">
+                <Grid>
+                    <TextBlock VerticalAlignment="Center" FontSize="11"
+                               Foreground="{StaticResource MutedBrush}"
+                               Text="{Binding [sw.footer], Source={StaticResource Loc}}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource QuietButton}" Content="{Binding [sw.back], Source={StaticResource Loc}}"
+                                Width="108" Height="38" Margin="0,0,10,0" Click="OnCancel" IsCancel="True"
+                                ToolTip="{Binding [sw.back.tip], Source={StaticResource Loc}}" />
+                        <Button Style="{StaticResource SoftPrimaryButton}" Width="132" Height="38"
+                                Content="{Binding [sw.done], Source={StaticResource Loc}}"
+                                Click="OnClose" IsDefault="True" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

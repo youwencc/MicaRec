@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12.0</LangVersion>
+    <RootNamespace>ScreenRecorder.Core</RootNamespace>
+    <AssemblyName>ScreenRecorder.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="Serilog" Version="4.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ScreenRecorder.Tests" />
+  </ItemGroup>
+
+  <!-- Release 构建后自动混淆（Obfuscar，仅 Core 引擎库；重命名映射在 tools\obfuscar\Mapping.txt）。
+       .obf 戳记用于增量跳过：戳记比 DLL 新 = 已混淆，避免重复处理。 -->
+  <Target Name="ObfuscateCore" AfterTargets="Build"
+          Condition="'$(Configuration)' == 'Release' And Exists('D:\soft\luzhi\tools\obfuscar\pkg\tools\Obfuscar.Console.exe')"
+          Inputs="$(TargetPath)" Outputs="$(TargetPath).obf">
+    <Exec Command="D:\soft\luzhi\tools\obfuscar\pkg\tools\Obfuscar.Console.exe D:\soft\luzhi\tools\obfuscar\obfuscar-core.xml" />
+    <Touch Files="$(TargetPath).obf" AlwaysCreate="true" />
+  </Target>
+
+</Project>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>常见问题 — MicaRec · 轻录屏</title>
+<meta name="description" content="MicaRec 轻录屏常见问题解答：下载使用、录制操作、音频设置、格式输出等疑问，一条条讲清楚。">
+<link rel="stylesheet" href="css/common.css">
+<style>
+  /* ── 常见问题页专属样式（公共样式见 css/common.css）── */
+  .wrap { max-width: 860px; }
+
+  /* 页头 */
+  header { text-align: center; padding: 58px 0 8px; background: radial-gradient(600px 300px at 50% 0, rgba(62,139,255,.14), transparent); }
+  header h1 { font-size: 34px; }
+  header p { color: var(--sub); font-size: 15px; margin-top: 8px; }
+
+  /* FAQ 手风琴（原生 details，无 JS） */
+  main { padding-bottom: 30px; }
+  .cat { margin: 34px 0 12px; font-size: 13px; color: var(--blue); font-weight: 600; letter-spacing: 2px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 20px; margin-bottom: 10px; transition: background .15s; }
+  details[open] { background: #16203a; }
+  summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 15px 0; font-size: 15px; font-weight: 500; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--sub); font-size: 20px; font-weight: 400; flex: none; margin-left: 14px; transition: transform .15s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  .a { color: var(--sub); font-size: 14px; padding-bottom: 16px; max-width: 720px; }
+  .a a { color: var(--blue); text-decoration: none; }
+  .more { text-align: center; color: var(--sub); font-size: 13.5px; margin-top: 30px; }
+  .more a { color: var(--blue); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div id="site-nav"></div>
+
+<header>
+  <div class="wrap">
+    <h1>常见问题</h1>
+    <p>关于下载、录制、音频和输出，你想知道的都在这里</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="cat">快速上手</div>
+  <details open>
+    <summary>软件真的完全免费吗？</summary>
+    <div class="a">是。MicaRec 完全免费，没有广告、没有水印、不限制录制时长，也不需要注册账号。</div>
+  </details>
+  <details>
+    <summary>怎么下载使用？需要安装吗？</summary>
+    <div class="a">在<a href="download.html">下载页</a>选择网盘下载，解压后双击 MicaRec.exe 即可运行。免安装、不写注册表，删掉文件夹就是彻底卸载。</div>
+  </details>
+  <details>
+    <summary>支持哪些系统？</summary>
+    <div class="a">Windows 10 / Windows 11（64 位）。</div>
+  </details>
+  <details>
+    <summary>录制的数据会上传吗？</summary>
+    <div class="a">不会。所有录制与处理都在本机完成，软件不上传你的任何数据。</div>
+  </details>
+
+  <div class="cat">录制相关</div>
+  <details>
+    <summary>可以录制哪些范围？</summary>
+    <div class="a">全屏、任意区域、指定窗口三种范围自由选；多显示器环境下可以指定录制哪块屏幕。</div>
+  </details>
+  <details>
+    <summary>录制时卡顿、掉帧怎么办？</summary>
+    <div class="a">在设置中开启 GPU 硬件加速（支持 NVIDIA / Intel / AMD），画质选"均衡"，帧率降到 30，大多数电脑就能流畅录制。</div>
+  </details>
+  <details>
+    <summary>能把摄像头人像录进去吗？</summary>
+    <div class="a">可以。开启摄像头画中画后，人像会以小窗叠加在录屏画面上，配合点击特效很适合做教程。</div>
+  </details>
+  <details>
+    <summary>怎么暂停和继续录制？</summary>
+    <div class="a">录制中主界面和托盘菜单都有"暂停"按钮，也可以使用全局快捷键，最小化到托盘时同样随时可操作。</div>
+  </details>
+
+  <div class="cat">音频相关</div>
+  <details>
+    <summary>录出来的视频没有声音？</summary>
+    <div class="a">在设置的"音频"里选择来源：系统声音（游戏、视频的声音）、麦克风，或两者混音；同时确认对应设备没有被静音。</div>
+  </details>
+  <details>
+    <summary>只想录麦克风讲解可以吗？</summary>
+    <div class="a">可以，音频来源只勾选麦克风即可，适合录口播讲解。</div>
+  </details>
+
+  <div class="cat">输出相关</div>
+  <details>
+    <summary>录好的文件保存在哪里？</summary>
+    <div class="a">默认保存在系统的"视频"文件夹，可在设置中修改；录制结束后点击"打开文件夹"可以直达。</div>
+  </details>
+  <details>
+    <summary>支持什么格式和画质？</summary>
+    <div class="a">MP4、MKV、GIF 三种格式，画质（低 / 均衡 / 高）与帧率（30 / 60）均可调。</div>
+  </details>
+  <details>
+    <summary>录出来的视频有水印吗？</summary>
+    <div class="a">没有任何水印，任何设置下都不会加。</div>
+  </details>
+  <details>
+    <summary>文件太大，怎么减小体积？</summary>
+    <div class="a">画质选"均衡"或"低"、帧率选 30 即可明显减小；GIF 只适合短动图，长内容建议用 MP4。</div>
+  </details>
+
+  <div class="cat">其他</div>
+  <details>
+    <summary>遇到问题或想提建议，怎么联系作者？</summary>
+    <div class="a">欢迎到 <a href="https://space.bilibili.com/595098830" target="_blank" rel="noopener">B 站</a>或<a href="https://v.douyin.com/9DHE-6tRfZo/" target="_blank" rel="noopener">抖音</a>私信"电脑小百科"，软件内的"关于"窗口也能一键直达。</div>
+  </details>
+
+  <div class="more">没找到答案？<a href="index.html">回到首页</a>下载试试，或直接私信作者。</div>
+</main>
+
+<div id="site-footer"></div>
+<script src="js/common.js"></script>
+
+</body>
+</html>

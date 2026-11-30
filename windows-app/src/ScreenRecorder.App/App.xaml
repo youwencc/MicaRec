@@ -1,0 +1,978 @@
+<Application x:Class="ScreenRecorder.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:ScreenRecorder.App.Converters"
+             xmlns:controls="clr-namespace:ScreenRecorder.App.Controls">
+    <Application.Resources>
+
+        <!-- ==================== 转换器 ==================== -->
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <conv:EnumToBoolConverter x:Key="EnumToBool" />
+        <conv:InverseBoolConverter x:Key="InverseBool" />
+        <conv:NotEmptyToVisibilityConverter x:Key="NotEmptyToVis" />
+
+        <!-- ============================================================
+             设计令牌（深海军蓝 / 面 · 光 · 节奏）
+             原则：卡片是“被照亮的凸起面”，输入是“凹进去的槽”；
+                   区分靠亮度与光影，不靠加粗描边。
+             ============================================================ -->
+
+        <!-- 表面：窗口底 / 卡片面（渐变）/ 输入槽 / 悬停面 -->
+        <SolidColorBrush x:Key="BgBrush" Color="#0E1626" />
+        <LinearGradientBrush x:Key="BgGradientBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#0E1626" Offset="0" />
+            <GradientStop Color="#111A2C" Offset="0.55" />
+            <GradientStop Color="#141E33" Offset="1" />
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="CardFillBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#1B2740" Offset="0" />
+            <GradientStop Color="#161F33" Offset="1" />
+        </LinearGradientBrush>
+        <!-- 受光边：上沿亮、下沿几乎融进背景；用“面”勾边，避免 125% 缩放下 1px 线深浅跳变 -->
+        <LinearGradientBrush x:Key="CardEdgeBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#3A4E74" Offset="0" />
+            <GradientStop Color="#232E48" Offset="0.45" />
+            <GradientStop Color="#1C2538" Offset="1" />
+        </LinearGradientBrush>
+
+        <SolidColorBrush x:Key="CardBrush" Color="#161F33" />
+        <SolidColorBrush x:Key="HoverBrush" Color="#1C2A45" />
+        <SolidColorBrush x:Key="BgInputBrush" Color="#0B1220" />
+        <SolidColorBrush x:Key="CardBorderBrush" Color="#232E48" />
+        <SolidColorBrush x:Key="InputBorderBrush" Color="#22304C" />
+        <SolidColorBrush x:Key="WindowBorderBrush" Color="#1AFFFFFF" />
+        <SolidColorBrush x:Key="FocusBrush" Color="#3E8BFF" />
+        <SolidColorBrush x:Key="HairlineBrush" Color="#10FFFFFF" />
+
+        <!-- 文本：弱文字提到 5.1:1，小字不再发灰 -->
+        <SolidColorBrush x:Key="TextBrush" Color="#EAF0FA" />
+        <SolidColorBrush x:Key="SecondaryBrush" Color="#A8B6CF" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#7C8CAA" />
+        <!-- 状态胶囊里的文字：比正文略暗一档，但仍保持近白，避免与状态色糊在一起 -->
+        <SolidColorBrush x:Key="ChipTextBrush" Color="#D5E1F2" />
+        <SolidColorBrush x:Key="FaintBrush" Color="#5A6A87" />
+
+        <SolidColorBrush x:Key="AccentBrush" Color="#3E8BFF" />
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#263E8BFF" />
+        <SolidColorBrush x:Key="AccentTextBrush" Color="#9CC2FF" />
+        <SolidColorBrush x:Key="RecordRedBrush" Color="#F5485A" />
+        <SolidColorBrush x:Key="RecordRedHoverBrush" Color="#FF6274" />
+        <SolidColorBrush x:Key="SuccessGreenBrush" Color="#2FD972" />
+        <SolidColorBrush x:Key="WarnYellowBrush" Color="#F0B840" />
+
+        <LinearGradientBrush x:Key="RecordButtonBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#F65567" Offset="0" />
+            <GradientStop Color="#D3163A" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="LogoGradientBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#3E8BFF" Offset="0" />
+            <GradientStop Color="#7A5CFF" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- 阴影：卡片一层软投影；弹层更深一档 -->
+        <DropShadowEffect x:Key="ShadowCard" BlurRadius="18" ShadowDepth="2" Direction="270"
+                          Opacity="0.45" Color="#FF000000" RenderingBias="Performance" />
+        <DropShadowEffect x:Key="ShadowPopup" BlurRadius="24" ShadowDepth="6" Direction="270"
+                          Opacity="0.5" Color="#FF000000" RenderingBias="Performance" />
+        <DropShadowEffect x:Key="ShadowMd" BlurRadius="12" ShadowDepth="4" Opacity="0.35" Color="#000000" />
+
+        <!-- 圆角：控件 6 / C 胶囊 8 / 卡片 12 / 窗口 16（主按钮 21 在模板内） -->
+        <CornerRadius x:Key="RadiusSm">6</CornerRadius>
+        <CornerRadius x:Key="RadiusChip">8</CornerRadius>
+        <CornerRadius x:Key="RadiusMd">12</CornerRadius>
+        <CornerRadius x:Key="RadiusWin">16</CornerRadius>
+
+        <!-- 预览区质感：斜纹 + 顶部冷光 + 四周暗角 -->
+        <DrawingBrush x:Key="StripePatternBrush" TileMode="Tile"
+                      Viewport="0,0,10,10" ViewportUnits="Absolute" Stretch="None">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Geometry="M 0,10 L 10,0">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#05FFFFFF" Thickness="1" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <RadialGradientBrush x:Key="PreviewGlowBrush" Center="0.5,0" GradientOrigin="0.5,0" RadiusX="0.85" RadiusY="0.9">
+            <GradientStop Color="#163E8BFF" Offset="0" />
+            <GradientStop Color="#003E8BFF" Offset="1" />
+        </RadialGradientBrush>
+        <RadialGradientBrush x:Key="PreviewVignetteBrush" Center="0.5,0.1" GradientOrigin="0.5,0.1" RadiusX="0.9" RadiusY="1.15">
+            <GradientStop Color="#00000000" Offset="0.45" />
+            <GradientStop Color="#3D000000" Offset="0.82" />
+            <GradientStop Color="#59000000" Offset="1" />
+        </RadialGradientBrush>
+
+        <!-- 等宽：ASCII 用 Consolas，中文回退到打包的开源 Noto（编码器检测详情等） -->
+        <FontFamily x:Key="MonoFontFamily">Consolas, ./Assets/Fonts/#Noto Sans CJK SC</FontFamily>
+
+        <!-- ==================== 基础样式 ==================== -->
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+        </Style>
+
+        <Style x:Key="GroupLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+
+        <Style x:Key="RowLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="Width" Value="56" />
+        </Style>
+
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="#1B2539" />
+            <Setter Property="BorderBrush" Value="#2E3E5C" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="HasDropShadow" Value="True" />
+        </Style>
+
+        <!-- ==================== 卡片：渐变面 + 受光边 + 软投影 ==================== -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardFillBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource CardEdgeBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{StaticResource RadiusMd}" />
+            <Setter Property="Padding" Value="16,15,16,16" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+            <Setter Property="Effect" Value="{StaticResource ShadowCard}" />
+        </Style>
+
+        <!-- 卡片内小节标题：比卡片标题低一级，用于“一张卡里分几节”的紧凑布局 -->
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+
+        <!-- 卡片内小节分隔线：左右渐隐的细线，比满宽实线更像"分节"而不是"切块" -->
+        <Style x:Key="SectionDivider" TargetType="Border">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Margin" Value="-16,14,-16,16" />
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#00FFFFFF" Offset="0" />
+                        <GradientStop Color="#14FFFFFF" Offset="0.12" />
+                        <GradientStop Color="#14FFFFFF" Offset="0.88" />
+                        <GradientStop Color="#00FFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 卡片标题：3px 发光色条 + 15/700 -->
+        <Style x:Key="CardTitle" TargetType="ContentControl">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,13">
+                            <Border Width="3" Height="14" CornerRadius="2" VerticalAlignment="Center" Margin="0,1,9,0">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#66A6FF" Offset="0" />
+                                        <GradientStop Color="#3E8BFF" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#3E8BFF" BlurRadius="9" ShadowDepth="0" Opacity="0.55" />
+                                </Border.Effect>
+                            </Border>
+                            <ContentPresenter TextElement.FontSize="15" TextElement.FontWeight="Bold"
+                                              TextElement.Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ==================== TextBox（凹槽感） ==================== -->
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Background" Value="{StaticResource BgInputBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="CaretBrush" Value="{StaticResource TextBrush}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                CornerRadius="{StaticResource RadiusSm}">
+                            <Grid>
+                                <!-- 顶部一道更暗的线：凹进去的槽口 -->
+                                <Border Height="1" VerticalAlignment="Top" Margin="1,0"
+                                        Background="#33000000" CornerRadius="5,5,0,0" IsHitTestVisible="False" />
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                                              VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#32456A" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource FocusBrush}" />
+                                <Setter TargetName="Bd" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#3E8BFF" BlurRadius="10" ShadowDepth="0" Opacity="0.45" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- HotkeyBox：隐式样式不会作用于派生类型，这里显式继承 TextBox 的深色外观 -->
+        <Style TargetType="controls:HotkeyBox" BasedOn="{StaticResource {x:Type TextBox}}" />
+
+        <!-- ==================== CheckBox（16px 方框 + 选中光晕） ==================== -->
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource SecondaryBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,0,20,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Grid Width="16" Height="16" VerticalAlignment="Center">
+                                <Border x:Name="Ring" Margin="-3" CornerRadius="7"
+                                        Background="#1F3E8BFF" Opacity="0" />
+                                <Border x:Name="Box" Width="16" Height="16"
+                                        BorderBrush="#4A5B7A" BorderThickness="1.5" CornerRadius="4">
+                                    <Path x:Name="CheckPath"
+                                          Data="M 0,4 L 3.2,7.2 L 8.6,1"
+                                          Stroke="White" StrokeThickness="2"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                          Visibility="Collapsed"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </Grid>
+                            <ContentPresenter Margin="9,0,0,0" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource AccentBrush}" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                <Setter TargetName="CheckPath" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#7C8CAA" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ==================== RadioButton ==================== -->
+        <Style TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource SecondaryBrush}" />
+            <Setter Property="Margin" Value="0,0,20,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- 单选 chip（录制范围 / 画质档位）：未选中是凹槽，选中是“被点亮的一层玻璃”——
+             低饱和蓝渐变 + 40% 蓝边，去掉原来的高亮描边和外发光，
+             避免在深色卡片里跳出一块荧光蓝，也让左栏和右侧预览的明度差更小 -->
+        <Style x:Key="ChipRadioButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource SecondaryBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Background" Value="{StaticResource BgInputBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{StaticResource RadiusChip}">
+                            <Grid>
+                                <!-- 顶部 1px 高光：给 chip 一点玻璃厚度，不是一块死平色 -->
+                                <Border Height="1" Margin="1,0" VerticalAlignment="Top"
+                                        CornerRadius="7,7,0,0" IsHitTestVisible="False">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#00FFFFFF" Offset="0" />
+                                            <GradientStop Color="#1AFFFFFF" Offset="0.5" />
+                                            <GradientStop Color="#00FFFFFF" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#33496F" />
+                                <Setter TargetName="Root" Property="Background" Value="#101A2B" />
+                                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="#E9F1FF" />
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#703E8BFF" />
+                                <Setter TargetName="Root" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#3D3E8BFF" Offset="0" />
+                                            <GradientStop Color="#1F3E8BFF" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <!-- 悬停 + 选中：只把边框再亮一点，不另起一层高发光 -->
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True" />
+                                    <Condition Property="IsChecked" Value="True" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#A63E8BFF" />
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 质量档位 chip：外观与录制范围 chip 完全一致，只加一个最小宽度 -->
+        <Style x:Key="QualityChip" TargetType="RadioButton" BasedOn="{StaticResource ChipRadioButton}">
+            <Setter Property="MinWidth" Value="80" />
+        </Style>
+
+        <!-- ==================== ComboBox ==================== -->
+        <Style x:Key="ComboBoxToggleButton" TargetType="ToggleButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="ClickMode" Value="Press" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Root"
+                                Background="{StaticResource BgInputBrush}"
+                                BorderBrush="{StaticResource InputBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{StaticResource RadiusSm}">
+                            <Grid>
+                                <Border Height="1" VerticalAlignment="Top" Margin="1,0"
+                                        Background="#33000000" CornerRadius="5,5,0,0" IsHitTestVisible="False" />
+                                <Path Data="M 0,0 L 4,4 L 8,0"
+                                      Stroke="{StaticResource MutedBrush}"
+                                      StrokeThickness="1.6"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      Margin="0,0,10,0" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#32456A" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource FocusBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="ToggleButton"
+                                          Style="{StaticResource ComboBoxToggleButton}"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                            <!-- 文本裁剪：窗口标题这类长文本必须自动省略号，不能直接顶到箭头上被硬切。
+                                 外层 Border 负责裁边（Border 自身不裁子元素），内层给右侧留 16px 给下拉箭头 -->
+                            <Border Margin="{TemplateBinding Padding}" ClipToBounds="True" Background="Transparent">
+                                <ContentPresenter x:Name="ContentSite"
+                                                  IsHitTestVisible="False"
+                                                  Content="{TemplateBinding SelectionBoxItem}"
+                                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                  ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                                  VerticalAlignment="Center"
+                                                  HorizontalAlignment="Stretch"
+                                                  Margin="0,0,16,0">
+                                    <ContentPresenter.Resources>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                        </Style>
+                                    </ContentPresenter.Resources>
+                                </ContentPresenter>
+                            </Border>
+                            <Popup x:Name="Popup"
+                                   Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Slide">
+                                <Border Background="#1B2539"
+                                        BorderBrush="#2E3E5C"
+                                        BorderThickness="1"
+                                        CornerRadius="{StaticResource RadiusChip}"
+                                        MinWidth="{TemplateBinding ActualWidth}"
+                                        MaxHeight="300"
+                                        Margin="0,6,0,0"
+                                        Padding="4"
+                                        Effect="{StaticResource ShadowPopup}">
+                                    <ScrollViewer>
+                                        <StackPanel IsItemsHost="True"
+                                                    KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="9,6" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Root" Background="Transparent" CornerRadius="5"
+                                Margin="0,1" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#14FFFFFF" />
+                            </Trigger>
+                            <!-- 选中态用柔光蓝而不是满色块，避免下拉里一块高饱和蓝盖住整行 -->
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ==================== 按钮 ==================== -->
+        <!-- 主操作（实心）：悬停用高光叠加，不整体降透明度 -->
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="20,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                    CornerRadius="{StaticResource RadiusSm}"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="Hl" Background="#1FFFFFFF" CornerRadius="{StaticResource RadiusSm}"
+                                    Opacity="0" IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hl" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="RenderTransform">
+                                    <Setter.Value><TranslateTransform Y="1" /></Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 次要按钮（浏览 / 刷新 / 暂停等） -->
+        <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+            <Setter Property="Background" Value="#131C2E" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Padding" Value="13,5" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                    BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1"
+                                    CornerRadius="{StaticResource RadiusSm}" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="Hl" Background="{StaticResource HoverBrush}"
+                                    CornerRadius="{StaticResource RadiusSm}" Opacity="0" IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#32456A" />
+                                <Setter TargetName="Hl" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="RenderTransform">
+                                    <Setter.Value><TranslateTransform Y="1" /></Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 主录制按钮：胶囊 + 白点 + 文字（背景色由 ViewModel 按状态提供） -->
+        <Style x:Key="RecordButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Padding" Value="22,8" />
+            <Setter Property="MinHeight" Value="42" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="Root" Background="{TemplateBinding Background}"
+                                    CornerRadius="21" Padding="{TemplateBinding Padding}">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <!-- 圆点占固定列，文字独立居中：胶囊重心不偏 -->
+                                    <Grid Width="18" Margin="0,0,2,0">
+                                        <Ellipse x:Name="RecDot" Width="9" Height="9" Fill="White" />
+                                    </Grid>
+                                    <ContentPresenter VerticalAlignment="Center" />
+                                    <Grid Width="20" />
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="Hl" Background="#1FFFFFFF" CornerRadius="21" Opacity="0" IsHitTestVisible="False" />
+                            <Border x:Name="Gloss" CornerRadius="21" VerticalAlignment="Top" Height="18" Margin="1,1,1,0"
+                                    IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#26FFFFFF" Offset="0" />
+                                        <GradientStop Color="#00FFFFFF" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hl" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="RenderTransform">
+                                    <Setter.Value><TranslateTransform Y="1" /></Setter.Value>
+                                </Setter>
+                                <Setter TargetName="Hl" Property="Opacity" Value="0.5" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.45" />
+                                <Setter TargetName="Gloss" Property="Opacity" Value="0" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 标题栏窗口按钮 -->
+        <Style x:Key="TitleButton" TargetType="Button">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Foreground" Value="{StaticResource SecondaryBrush}" />
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="Transparent" CornerRadius="{StaticResource RadiusSm}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource HoverBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TitleCloseButton" TargetType="Button" BasedOn="{StaticResource TitleButton}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="Transparent" CornerRadius="{StaticResource RadiusSm}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource RecordRedBrush}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 标题栏状态胶囊：Background = 状态色 15%，Foreground = 状态色（圆点带光晕） -->
+        <!-- 状态胶囊（标题栏编码徽标）：无描边，只用一层极淡的半透明白底 + 顶部高光
+             做出“浮在标题栏上”的薄片感；状态色只留给圆点（+柔光），文字用近白保证可读性。 -->
+        <Style x:Key="ChipButton" TargetType="Button">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Padding" Value="10,3,12,3" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="Background" Value="#16FFFFFF" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="bd" CornerRadius="13" Background="{TemplateBinding Background}"
+                                    Padding="{TemplateBinding Padding}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Grid Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <Ellipse Fill="{TemplateBinding Foreground}" Opacity="0.45">
+                                            <Ellipse.Effect>
+                                                <BlurEffect Radius="6" />
+                                            </Ellipse.Effect>
+                                        </Ellipse>
+                                        <Ellipse Width="6" Height="6" Fill="{TemplateBinding Foreground}"
+                                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <ContentPresenter VerticalAlignment="Center"
+                                                      TextElement.Foreground="{StaticResource ChipTextBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <!-- 顶部一层极淡高光：让胶囊有薄薄的“玻璃”厚度，不是死平色块 -->
+                            <Border CornerRadius="13" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#12FFFFFF" Offset="0" />
+                                        <GradientStop Color="#00FFFFFF" Offset="0.65" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#24FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="RenderTransform">
+                                    <Setter.Value><TranslateTransform Y="1" /></Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ==================== Slider ==================== -->
+        <Style TargetType="Slider">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="IsMoveToPointEnabled" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Background="Transparent" MinHeight="18">
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.DecreaseLarge}"
+                                                  Focusable="False" IsTabStop="False" Cursor="Hand">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="4" CornerRadius="2" VerticalAlignment="Center">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                            <GradientStop Color="#3E8BFF" Offset="0" />
+                                                            <GradientStop Color="#66A6FF" Offset="1" />
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.IncreaseLarge}"
+                                                  Focusable="False" IsTabStop="False" Cursor="Hand">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="#33405C" Height="4" CornerRadius="2"
+                                                        VerticalAlignment="Center" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="14" Height="14" Focusable="False" Cursor="Hand">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Ellipse Fill="#EAF0FA" Stroke="{StaticResource AccentBrush}"
+                                                         StrokeThickness="2" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ==================== Expander ==================== -->
+        <Style TargetType="Expander">
+            <Setter Property="Foreground" Value="{StaticResource SecondaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Expander">
+                        <StackPanel>
+                            <ToggleButton IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                          Cursor="Hand">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="Transparent">
+                                            <StackPanel Orientation="Horizontal">
+                                                <!-- 箭头：收起/展开用同一条折线绕自身中心旋转 90°。
+                                                     垂直方向必须与标题（14px 色条 + 15px 文字）严格居中，
+                                                     之前多了 2px 下移，折叠三角看起来比标题矮一截 -->
+                                                <Path x:Name="arrow" Width="9" Height="9" Stretch="None"
+                                                      Data="M 2.75,1.5 L 6.25,4.5 L 2.75,7.5"
+                                                      Stroke="{StaticResource MutedBrush}" StrokeThickness="1.8"
+                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                      StrokeLineJoin="Round"
+                                                      VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                      RenderTransformOrigin="0.5,0.5" Margin="0,0,10,0">
+                                                    <Path.RenderTransform>
+                                                        <RotateTransform x:Name="arrowRot" Angle="0" />
+                                                    </Path.RenderTransform>
+                                                </Path>
+                                                <ContentPresenter Content="{Binding Header, RelativeSource={RelativeSource AncestorType=Expander}}"
+                                                                  TextElement.Foreground="{StaticResource SecondaryBrush}"
+                                                                  TextElement.FontSize="15" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Trigger.EnterActions>
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetName="arrowRot"
+                                                                             Storyboard.TargetProperty="Angle"
+                                                                             To="90" Duration="0:0:0.16" />
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </Trigger.EnterActions>
+                                                <Trigger.ExitActions>
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetName="arrowRot"
+                                                                             Storyboard.TargetProperty="Angle"
+                                                                             To="0" Duration="0:0:0.16" />
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </Trigger.ExitActions>
+                                                <Setter TargetName="arrow" Property="Stroke" Value="{StaticResource AccentBrush}" />
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="TextElement.Foreground" Value="{StaticResource TextBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Border x:Name="ExpandSite" Visibility="Collapsed"
+                                    BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,1,0,0"
+                                    Margin="0,14,0,0" Padding="0,14,0,0">
+                                <ContentPresenter />
+                            </Border>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ==================== 滚动条 ==================== -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Width" Value="6" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Track Grid.Row="1" x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="ThumbBg" Background="#44587E"
+                                                        CornerRadius="3" Margin="1,0" />
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="ThumbBg" Property="Background" Value="#6E86B0" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width" Value="Auto" />
+                    <Setter Property="Height" Value="6" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Grid Background="Transparent">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Track Grid.Column="1" x:Name="PART_Track" IsDirectionReversed="False">
+                                        <Track.Thumb>
+                                            <Thumb>
+                                                <Thumb.Template>
+                                                    <ControlTemplate TargetType="Thumb">
+                                                        <Border x:Name="ThumbBg" Background="#44587E"
+                                                                CornerRadius="3" Margin="0,1" />
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="ThumbBg" Property="Background" Value="#6E86B0" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Thumb.Template>
+                                            </Thumb>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ==================== 托盘右键菜单 ==================== -->
+        <Style TargetType="ContextMenu">
+            <Setter Property="FontFamily" Value="./Assets/Fonts/#Noto Sans CJK SC, ./Assets/Fonts/#Noto Sans Symbols 2, ./Assets/Fonts/#Noto Sans Math" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#EAF0FA" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="#2E3E5C" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="HasDropShadow" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Margin="8" Background="#1B2539" BorderBrush="#2E3E5C" BorderThickness="1"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}"
+                                Effect="{StaticResource ShadowPopup}">
+                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="MenuItem">
+            <Setter Property="Foreground" Value="#EAF0FA" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="5" Padding="14,9" Margin="0,1">
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#243350" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="Separator">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="#263450" Margin="10,5" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Application.Resources>
+</Application>

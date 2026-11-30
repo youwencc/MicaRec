@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12.0</LangVersion>
+    <!-- 进程名用软件英文名：任务管理器里显示 MicaRec.exe -->
+    <AssemblyName>MicaRec</AssemblyName>
+    <RootNamespace>ScreenRecorder.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\micarec.ico</ApplicationIcon>
+    <Version>1.26</Version>
+    <Product>MicaRec · 轻录屏</Product>
+    <Company>电脑小百科</Company>
+    <Authors>电脑小百科</Authors>
+    <Title>MicaRec · 轻录屏 - 免费，一键快速录屏软件！</Title>
+    <!-- 不能开启 InvariantGlobalization：WPF 绑定取特定 culture 时会抛
+         "Cannot find non-neutral culture related to 'en-us'"，启动即崩 -->
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="1.1.0" />
+    <PackageReference Include="Serilog" Version="4.0.1" />
+    <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
+    <PackageReference Include="System.Drawing.Common" Version="8.0.8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- WPF 的隐式 using 默认不含 System.IO（避免与 Shapes.Path 冲突），代码里没有引入 Shapes，可以安全添加 -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ScreenRecorder.Core\ScreenRecorder.Core.csproj" />
+  </ItemGroup>
+
+  <!-- 如果 build/ffmpeg 下放了 ffmpeg.exe，则随程序一起输出到 ffmpeg\ 子目录 -->
+  <ItemGroup Condition="Exists('..\..\build\ffmpeg\ffmpeg.exe')">
+    <None Include="..\..\build\ffmpeg\*.exe;..\..\build\ffmpeg\*.dll;..\..\build\ffmpeg\LICENSE*"
+          Link="ffmpeg\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>联系我们 — MicaRec · 轻录屏</title>
+<meta name="description" content="联系 MicaRec 轻录屏作者：B 站、抖音私信反馈问题或提建议，也可以先查看常见问题快速解决。">
+<link rel="stylesheet" href="css/common.css">
+<style>
+  /* ── 联系我们页专属样式（公共样式见 css/common.css）── */
+  .wrap { max-width: 860px; }
+
+  /* 页头 */
+  header { text-align: center; padding: 58px 0 8px; background: radial-gradient(600px 300px at 50% 0, rgba(62,139,255,.14), transparent); }
+  header h1 { font-size: 34px; }
+  header p { color: var(--sub); font-size: 15px; margin-top: 8px; }
+
+  /* 联系卡片 */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 40px; }
+  .ccard {
+    display: block; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px 24px 20px; text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s;
+  }
+  .ccard:hover { border-color: rgba(62,139,255,.55); transform: translateY(-2px); }
+  .ccard b { display: block; font-size: 16px; margin-bottom: 6px; }
+  .ccard span { display: block; color: var(--sub); font-size: 13.5px; min-height: 42px; }
+  .ccard em { display: block; font-style: normal; color: var(--blue); font-size: 13.5px; margin-top: 12px; }
+  .note { max-width: 640px; margin: 36px auto 0; text-align: center; color: var(--sub); font-size: 13.5px; line-height: 1.9; }
+</style>
+</head>
+<body>
+
+<div id="site-nav"></div>
+
+<header>
+  <div class="wrap">
+    <h1>联系我们</h1>
+    <p>反馈问题、提出建议，或者打个招呼都可以</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="cards">
+    <a class="ccard" href="https://space.bilibili.com/595098830" target="_blank" rel="noopener">
+      <b>B 站 · 电脑小百科</b>
+      <span>私信留言或评论区提问，软件更新动态也会第一时间在这里发布。</span>
+      <em>前往 B 站主页 →</em>
+    </a>
+    <a class="ccard" href="https://v.douyin.com/9DHE-6tRfZo/" target="_blank" rel="noopener">
+      <b>抖音 · 电脑小百科</b>
+      <span>短视频教程与使用技巧持续更新，欢迎私信交流。</span>
+      <em>前往抖音主页 →</em>
+    </a>
+    <a class="ccard" href="faq.html">
+      <b>常见问题</b>
+      <span>下载、录制、音频、输出的常见疑问都有解答，先看这里更快。</span>
+      <em>查看常见问题 →</em>
+    </a>
+  </div>
+  <p class="note">
+    反馈 bug、建议新功能，或在使用中遇到任何问题，都欢迎通过上面的渠道私信作者「电脑小百科」。
+    作者可能无法即时回复，请耐心等待；也可以在软件的「关于」窗口中一键直达作者主页。
+  </p>
+</main>
+
+<div id="site-footer"></div>
+<script src="js/common.js"></script>
+
+</body>
+</html>

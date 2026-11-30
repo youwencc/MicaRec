@@ -1,0 +1,501 @@
+<Window x:Class="ScreenRecorder.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:tb="http://www.hardcodet.net/taskbar"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="{Binding [app.title.full], Source={StaticResource Loc}}"
+        Width="1080" MinWidth="1080"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        Background="{StaticResource BgGradientBrush}"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="./Assets/Fonts/#Noto Sans CJK SC, ./Assets/Fonts/#Noto Sans Symbols 2, ./Assets/Fonts/#Noto Sans Math"
+        FontSize="13"
+        Language="zh-CN"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <!-- 不透明窗口 + WindowChrome：拿回硬件合成与 ClearType，圆角/投影交给 DWM（见 WindowEffects） -->
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="42" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1"
+                            CornerRadius="0" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Border x:Name="RootBorder" Background="Transparent" BorderThickness="0" CornerRadius="0">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="42" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="78" />
+            </Grid.RowDefinitions>
+
+            <!-- ───────── 标题栏：Logo + 名称 + 版本 + GPU 胶囊   ⚙ ⓘ ─ ✕ ───────── -->
+            <Border Grid.Row="0" Background="#08FFFFFF"
+                    BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+                        <Image Source="/Assets/micarec.png" Width="19" Height="19" Margin="0,0,9,0"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                        <TextBlock Text="MicaRec · 轻录屏" FontSize="15" FontWeight="Bold"
+                                   Foreground="{StaticResource TextBrush}" Margin="0,0,7,0" VerticalAlignment="Center" />
+                        <!-- 版本号：11px 弱化小字，不再套胶囊边框 -->
+                        <TextBlock Text="{Binding VersionText}" FontSize="11"
+                                   Foreground="{StaticResource MutedBrush}" Margin="0,2,9,0" VerticalAlignment="Center" />
+                        <Button Style="{StaticResource ChipButton}"
+                                Content="{Binding GpuStatusText}"
+                                Foreground="{Binding GpuStatusBrush}"
+                                Margin="2,0,0,0"
+                                Click="OnGpuChipClick"
+                                ToolTip="{Binding GpuToolTip}"
+                                shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,8,0">
+                        <Button x:Name="SettingsBtn" Style="{StaticResource TitleButton}" Content="&#xE713;"
+                                ToolTip="{Binding [mw.settings.tip], Source={StaticResource Loc}}"
+                                Click="OnSettingsClick" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                        <Button x:Name="AboutBtn" Style="{StaticResource TitleButton}" Content="&#xE946;"
+                                ToolTip="{Binding [mw.about.tip], Source={StaticResource Loc}}"
+                                Click="OnAboutClick" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                        <Button Style="{StaticResource TitleButton}" Content="&#xE921;"
+                                ToolTip="{Binding [mw.minimize.tip], Source={StaticResource Loc}}"
+                                Click="OnMinimizeClick" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                        <Button Style="{StaticResource TitleCloseButton}" Content="&#xE8BB;"
+                                ToolTip="{Binding [mw.close.tip], Source={StaticResource Loc}}"
+                                Click="OnCloseClick" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ───────── 内容区：左栏常用设置 + 右侧预览 ───────── -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+                <Grid Margin="14,14,14,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="336" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- ═══ 左栏：一张卡内分四节（录制范围 / 音频来源 / 画质与输出 / 保存位置）。
+                         硬件加速的探测结果与设备级选择都收在设置窗口，主界面只保留高频项 ═══ -->
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,0,0">
+                        <StackPanel IsEnabled="{Binding CanEditOptions}">
+                            <TextBlock Style="{StaticResource SectionTitle}"
+                                       Text="{Binding [mw.scope], Source={StaticResource Loc}}" />
+                            <UniformGrid Columns="3" Rows="1">
+                                <RadioButton Style="{StaticResource ChipRadioButton}" Margin="0,0,6,0"
+                                             Content="{Binding [mw.mode.full], Source={StaticResource Loc}}"
+                                             GroupName="MainScope"
+                                             IsChecked="{Binding Options.CaptureMode, Converter={StaticResource EnumToBool}, ConverterParameter=FullScreen}" />
+                                <RadioButton Style="{StaticResource ChipRadioButton}" Margin="0,0,6,0"
+                                             Content="{Binding [mw.mode.region], Source={StaticResource Loc}}"
+                                             GroupName="MainScope"
+                                             IsChecked="{Binding Options.CaptureMode, Converter={StaticResource EnumToBool}, ConverterParameter=Region}" />
+                                <RadioButton Style="{StaticResource ChipRadioButton}"
+                                             Content="{Binding [mw.mode.window], Source={StaticResource Loc}}"
+                                             GroupName="MainScope"
+                                             IsChecked="{Binding Options.CaptureMode, Converter={StaticResource EnumToBool}, ConverterParameter=Window}" />
+                            </UniformGrid>
+
+                            <!-- 多显示器时才出现 -->
+                            <ComboBox Margin="0,10,0,0"
+                                      ItemsSource="{Binding Options.Screens}"
+                                      SelectedItem="{Binding Options.SelectedScreen}"
+                                      DisplayMemberPath="DisplayName"
+                                      Visibility="{Binding Options.ShowScreenPicker, Converter={StaticResource BoolToVis}}" />
+
+                            <!-- 区域：框选 + 当前尺寸，常用区域的下拉留在设置页 -->
+                            <Grid Margin="0,10,0,0"
+                                  Visibility="{Binding Options.IsRegionMode, Converter={StaticResource BoolToVis}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Style="{StaticResource GhostButton}" Height="32" Padding="14,0"
+                                        Content="{Binding [mw.region.pick], Source={StaticResource Loc}}"
+                                        Command="{Binding Options.PickRegionCommand}" />
+                                <TextBlock Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           FontSize="12" Foreground="{StaticResource MutedBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Text="{Binding Options.RegionText}" />
+                            </Grid>
+
+                            <!-- 窗口：下拉（长标题自动省略） + 刷新 -->
+                            <Grid Margin="0,10,0,0"
+                                  Visibility="{Binding Options.IsWindowMode, Converter={StaticResource BoolToVis}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox ItemsSource="{Binding Options.Windows}"
+                                          SelectedItem="{Binding Options.SelectedWindow}"
+                                          DisplayMemberPath="DisplayName" />
+                                <Button Grid.Column="1" Style="{StaticResource GhostButton}" Content="⟳"
+                                        Width="38" Height="32" Padding="0" Margin="6,0,0,0"
+                                        ToolTip="{Binding [mw.refresh.tip], Source={StaticResource Loc}}"
+                                        Command="{Binding Options.RefreshWindowsCommand}" />
+                            </Grid>
+
+                            <Border Style="{StaticResource SectionDivider}" Margin="-16,14,-16,15" />
+
+                            <TextBlock Style="{StaticResource SectionTitle}"
+                                       Text="{Binding [mw.audio], Source={StaticResource Loc}}" />
+                            <!-- 三个开关排一行：304 内宽放得下，省下的高度留给保存位置 -->
+                            <UniformGrid Columns="3" Rows="1">
+                                <CheckBox Margin="0,0,6,0"
+                                          Content="{Binding [mw.audio.system], Source={StaticResource Loc}}"
+                                          IsEnabled="{Binding Options.AudioEnabled}"
+                                          IsChecked="{Binding Options.CaptureSystemAudio}" />
+                                <CheckBox Margin="0,0,6,0"
+                                          Content="{Binding [mw.audio.mic], Source={StaticResource Loc}}"
+                                          IsEnabled="{Binding Options.AudioEnabled}"
+                                          IsChecked="{Binding Options.CaptureMicrophone}" />
+                                <CheckBox
+                                          Content="{Binding [mw.audio.camera], Source={StaticResource Loc}}"
+                                          IsEnabled="{Binding Options.CameraEnabled}"
+                                          IsChecked="{Binding Options.CaptureCamera}" />
+                            </UniformGrid>
+
+                            <Border Style="{StaticResource SectionDivider}" Margin="-16,14,-16,15" />
+
+                            <TextBlock Style="{StaticResource SectionTitle}"
+                                       Text="{Binding [mw.quality], Source={StaticResource Loc}}" />
+                            <UniformGrid Columns="3" Rows="1">
+                                <RadioButton Style="{StaticResource QualityChip}" Margin="0,0,6,0"
+                                             Content="{Binding [mw.q.high], Source={StaticResource Loc}}"
+                                             ToolTip="{Binding [mw.q.high.tip], Source={StaticResource Loc}}"
+                                             GroupName="MainQuality"
+                                             IsChecked="{Binding Options.Quality, Converter={StaticResource EnumToBool}, ConverterParameter=High}" />
+                                <RadioButton Style="{StaticResource QualityChip}" Margin="0,0,6,0"
+                                             Content="{Binding [mw.q.balanced], Source={StaticResource Loc}}"
+                                             ToolTip="{Binding [mw.q.balanced.tip], Source={StaticResource Loc}}"
+                                             GroupName="MainQuality"
+                                             IsChecked="{Binding Options.Quality, Converter={StaticResource EnumToBool}, ConverterParameter=Balanced}" />
+                                <RadioButton Style="{StaticResource QualityChip}"
+                                             Content="{Binding [mw.q.compact], Source={StaticResource Loc}}"
+                                             ToolTip="{Binding [mw.q.compact.tip], Source={StaticResource Loc}}"
+                                             GroupName="MainQuality"
+                                             IsChecked="{Binding Options.Quality, Converter={StaticResource EnumToBool}, ConverterParameter=Compact}" />
+                            </UniformGrid>
+                            <!-- 帧率 / 格式：各占一行，下拉右对齐定宽（挤一行会把帧率文案压成“30 FPS（演…”） -->
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock VerticalAlignment="Center" FontSize="12"
+                                           Foreground="{StaticResource MutedBrush}"
+                                           Text="{Binding [mw.fps], Source={StaticResource Loc}}" />
+                                <ComboBox Grid.Column="1" Width="176" HorizontalAlignment="Right"
+                                          ItemsSource="{Binding Options.ActiveFpsChoices}"
+                                          SelectedValuePath="Value" SelectedValue="{Binding Options.Fps}" />
+                            </Grid>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock VerticalAlignment="Center" FontSize="12"
+                                           Foreground="{StaticResource MutedBrush}"
+                                           Text="{Binding [mw.format], Source={StaticResource Loc}}" />
+                                <ComboBox Grid.Column="1" Width="176" HorizontalAlignment="Right"
+                                          ItemsSource="{Binding Options.FormatChoices}"
+                                          DisplayMemberPath="Display" SelectedValuePath="Value"
+                                          SelectedValue="{Binding Options.Format}" />
+                            </Grid>
+
+                            <Border Style="{StaticResource SectionDivider}" Margin="-16,14,-16,15" />
+
+                            <TextBlock Style="{StaticResource SectionTitle}"
+                                       Text="{Binding [mw.saveto], Source={StaticResource Loc}}" />
+                            <!-- 路径独占一行（长路径省略号 + 悬停看全），按钮收在下一行右端 -->
+                            <Border Height="32" Background="{StaticResource BgInputBrush}"
+                                    BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1"
+                                    CornerRadius="{StaticResource RadiusSm}">
+                                <TextBlock Text="{Binding Options.SaveDirectory}" Margin="10,0"
+                                           VerticalAlignment="Center" FontSize="12"
+                                           Foreground="{StaticResource SecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding Options.SaveDirectory}" />
+                            </Border>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                                <Button Style="{StaticResource GhostButton}" Height="30" Padding="16,0"
+                                        Content="{Binding [mw.browse], Source={StaticResource Loc}}"
+                                        Command="{Binding Options.BrowseCommand}" />
+                                <Button Style="{StaticResource GhostButton}" Height="30" Padding="16,0"
+                                        Margin="8,0,0,0"
+                                        Content="{Binding [mw.opendirectory], Source={StaticResource Loc}}"
+                                        ToolTip="{Binding Options.SaveDirectory}"
+                                        Command="{Binding Options.OpenDirectoryCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 视频预览：外圈按“显示器边框”来做——受光渐变描边 + 投影 + 4px 边框厚度，
+                         内层再套一层深色内框，画面像嵌在屏幕里而不是贴上去的一张图。
+                         参数条从下沿挪到画面上沿，做成半透明胶囊压在上面，不再占固定高度。 -->
+                    <Border x:Name="PreviewBorder" Grid.Column="2" MinHeight="{Binding PreviewHeight}"
+                            CornerRadius="14" BorderThickness="1" SnapsToDevicePixels="True">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0.35,1">
+                                <GradientStop Color="#1D2839" Offset="0" />
+                                <GradientStop Color="#111A28" Offset="0.55" />
+                                <GradientStop Color="#0A111C" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.BorderBrush>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0.6,1">
+                                <GradientStop Color="#5C739E" Offset="0" />
+                                <GradientStop Color="#263149" Offset="0.4" />
+                                <GradientStop Color="#101827" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.BorderBrush>
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="26" ShadowDepth="8"
+                                              Direction="270" Opacity="0.5" />
+                        </Border.Effect>
+
+                        <!-- 4px 边框厚度：像屏幕的外壳，把画面往里收一层 -->
+                        <Grid Margin="4">
+                            <Border CornerRadius="11" BorderThickness="1" BorderBrush="#03070D"
+                                    Background="#0A101C" ClipToBounds="True"
+                                    SnapsToDevicePixels="True">
+                                <Grid>
+                                    <Border Background="{StaticResource PreviewGlowBrush}" IsHitTestVisible="False" />
+                                    <Border Background="{StaticResource StripePatternBrush}" Opacity="0.6" IsHitTestVisible="False" />
+                                    <Border Background="{StaticResource PreviewVignetteBrush}" IsHitTestVisible="False" />
+
+                                    <!-- 空闲占位（有缩略图时被盖住） -->
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Path Data="M 6,2 H 58 A 4,4 0 0 1 62,6 V 32 A 4,4 0 0 1 58,36 H 6 A 4,4 0 0 1 2,32 V 6 A 4,4 0 0 1 6,2 Z M 24,44 H 40 M 32,36 V 44"
+                                              Stroke="#3C4C6E" StrokeThickness="1.6"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                              StrokeLineJoin="Round"
+                                              Fill="Transparent" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{Binding [mw.ready], Source={StaticResource Loc}}" FontSize="13"
+                                                   Margin="0,16,0,0"
+                                                   Foreground="{StaticResource MutedBrush}"
+                                                   HorizontalAlignment="Center" />
+                                    </StackPanel>
+
+                                    <!-- MaxHeight 锁住画面高度：竖屏窗口的缩略图不会把整个窗口顶高 -->
+                                    <Image Source="{Binding PreviewImage}" Stretch="Uniform"
+                                           MaxHeight="{Binding PreviewHeight}"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+
+                                    <!-- 顶部一道极淡的压暗：画面不会“顶”到内框上 -->
+                                    <Border CornerRadius="11,11,0,0" Height="46" VerticalAlignment="Top"
+                                            IsHitTestVisible="False">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#5C000000" Offset="0" />
+                                                <GradientStop Color="#00000000" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+
+                                    <!-- 录制 / 暂停时的状态遮罩 -->
+                                    <Border Background="#8C0B101B" CornerRadius="11"
+                                            Visibility="{Binding IsActive, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <Grid Width="10" Height="10" Margin="0,1,10,0" VerticalAlignment="Center">
+                                                    <Ellipse Fill="{Binding StateBadgeBrush}" Opacity="0.5">
+                                                        <Ellipse.Effect>
+                                                            <BlurEffect Radius="7" />
+                                                        </Ellipse.Effect>
+                                                    </Ellipse>
+                                                    <Ellipse Fill="{Binding StateBadgeBrush}" />
+                                                </Grid>
+                                                <TextBlock Text="{Binding StateBadgeText}"
+                                                           Foreground="{Binding StateBadgeBrush}"
+                                                           FontSize="20" FontWeight="Bold" />
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding StatsText}" Foreground="{StaticResource SecondaryBrush}"
+                                                       FontSize="12" Margin="0,10,0,0" HorizontalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- 玻璃边缘高光：贴着内框一圈 1px 亮线，屏幕边沿才“吃光” -->
+                                    <Border CornerRadius="11" BorderThickness="1"
+                                            IsHitTestVisible="False">
+                                        <Border.BorderBrush>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0.7,1">
+                                                <GradientStop Color="#2AFFFFFF" Offset="0" />
+                                                <GradientStop Color="#0CFFFFFF" Offset="0.45" />
+                                                <GradientStop Color="#00000000" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.BorderBrush>
+                                    </Border>
+
+                                    <!-- 参数胶囊：范围（含区域尺寸）居左，画质 · 帧率 · 格式 · 音频跟在后面。
+                                         半透明深色底 + 顶部高光边 + 轻投影，压在画面上沿正中间，不挡主要画面。 -->
+                                    <Border VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,10,0,0"
+                                            Height="30" CornerRadius="15" Padding="13,0"
+                                            Background="#B80A111C"
+                                            BorderThickness="1" IsHitTestVisible="False">
+                                        <Border.BorderBrush>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#38FFFFFF" Offset="0" />
+                                                <GradientStop Color="#12FFFFFF" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.BorderBrush>
+                                        <Border.Effect>
+                                            <DropShadowEffect Color="#000000" BlurRadius="16" ShadowDepth="3"
+                                                              Direction="270" Opacity="0.45" />
+                                        </Border.Effect>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding RegionSummary}" FontSize="12" FontWeight="SemiBold"
+                                                       Foreground="#E7EEFA" VerticalAlignment="Center" />
+                                            <TextBlock Text="·" FontSize="12" Margin="7,0" VerticalAlignment="Center"
+                                                       Foreground="#46577A"
+                                                       Visibility="{Binding Options.HasRegion, Converter={StaticResource BoolToVis}}" />
+                                            <TextBlock Text="{Binding Options.RegionText}" FontSize="12"
+                                                       Foreground="#93A4C2" VerticalAlignment="Center"
+                                                       MaxWidth="180" TextTrimming="CharacterEllipsis"
+                                                       Visibility="{Binding Options.HasRegion, Converter={StaticResource BoolToVis}}" />
+
+                                            <Border Width="1" Height="12" Margin="12,0" Background="#26FFFFFF" />
+
+                                            <TextBlock Text="{Binding QualitySummary}" FontSize="12"
+                                                       Foreground="#AFBFD8" VerticalAlignment="Center" />
+                                            <TextBlock Text="·" FontSize="12" Margin="7,0" Foreground="#46577A" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding FpsSummary}" FontSize="12"
+                                                       Foreground="#AFBFD8" VerticalAlignment="Center" />
+                                            <TextBlock Text="·" FontSize="12" Margin="7,0" Foreground="#46577A" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding FormatSummary}" FontSize="12"
+                                                       Foreground="#AFBFD8" VerticalAlignment="Center" />
+                                            <TextBlock Text="·" FontSize="12" Margin="7,0" Foreground="#46577A" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding AudioSummary}" FontSize="12" MaxWidth="170"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Foreground="#93A4C2" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </ScrollViewer>
+
+            <!-- ───────── 提示条：错误 / 保存结果 ───────── -->
+            <StackPanel Grid.Row="2">
+                <Border Background="#26121A" BorderBrush="#5A2333" BorderThickness="0,1,0,1" Padding="18,11"
+                        Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding ErrorMessage}" Foreground="#FF8E9B" TextWrapping="Wrap" FontSize="13"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Style="{StaticResource GhostButton}"
+                                Content="{Binding CopyLogText}" Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                ToolTip="{Binding [mw.copylog.tip], Source={StaticResource Loc}}"
+                                Command="{Binding CopyLogCommand}" />
+                    </Grid>
+                </Border>
+                <Border Background="#0F2620" BorderBrush="#1F4A36" BorderThickness="0,1,0,1" Padding="18,9"
+                        Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding LastResultText}" Foreground="#7EE2A0" TextWrapping="Wrap" FontSize="13" />
+                        <Button Grid.Column="1" Style="{StaticResource GhostButton}"
+                                Content="{Binding [mw.openfolder], Source={StaticResource Loc}}" Margin="12,0,0,0"
+                                Command="{Binding OpenLastFolderCommand}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- ───────── 底栏：[作者]        [⏱ 计时] [⏸ 暂停] [● 开始录制] ───────── -->
+            <Border Grid.Row="3" Background="Transparent"
+                    BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,1,0,0">
+                <Grid Margin="20,0,16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock VerticalAlignment="Center" FontSize="11" HorizontalAlignment="Left">
+                        <Run Text="{Binding [mw.author], Source={StaticResource Loc}, Mode=OneWay}"
+                             Foreground="{StaticResource MutedBrush}" /><Hyperlink
+                            NavigateUri="https://space.bilibili.com/595098830"
+                            RequestNavigate="OnNavigateAuthor"
+                            Foreground="{StaticResource MutedBrush}">电脑小百科</Hyperlink>
+                    </TextBlock>
+
+                    <!-- 右侧一组：计时 + 暂停/继续 + 开始录制 同一行依次排开，视线从计时直接落到主按钮 -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                HorizontalAlignment="Right">
+                        <!-- 计时：等宽字体防抖动，圆点随录制状态点亮 -->
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
+                            <Grid Width="8" Height="8" Margin="0,1,9,0" VerticalAlignment="Center">
+                                <Ellipse Fill="{Binding StateBadgeBrush}">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Opacity" Value="0.35" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                    <Setter Property="Opacity" Value="1" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                            </Grid>
+                            <TextBlock Text="{Binding ElapsedText}"
+                                       FontFamily="{StaticResource MonoFontFamily}" FontSize="20"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <Button Style="{StaticResource GhostButton}" Margin="0,0,12,0" Padding="16,7" Height="38"
+                                FontSize="13" Content="{Binding SecondaryText}"
+                                Command="{Binding SecondaryCommand}"
+                                Visibility="{Binding IsActive, Converter={StaticResource BoolToVis}}" />
+
+                        <!-- 主按钮：底下垫一层同色模糊，形成轻微红光，悬浮时更亮 -->
+                        <Grid>
+                            <Border Background="{Binding PrimaryBrush}" CornerRadius="21"
+                                    Opacity="0.32" IsHitTestVisible="False" Margin="6,10,6,0">
+                                <Border.Effect>
+                                    <BlurEffect Radius="18" />
+                                </Border.Effect>
+                            </Border>
+                            <Button Style="{StaticResource RecordButton}" MinWidth="132"
+                                    Content="{Binding PrimaryText}" Background="{Binding PrimaryBrush}"
+                                    Command="{Binding PrimaryCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 托盘图标（图标在代码中绘制；右键菜单配色走 App.xaml 深色 ContextMenu 样式） -->
+            <tb:TaskbarIcon x:Name="Tray" ToolTipText="{Binding [app.title.full], Source={StaticResource Loc}}"
+                            Grid.RowSpan="4"
+                            TrayMouseDoubleClick="OnTrayDoubleClick" TrayBalloonTipClicked="OnBalloonClicked">
+                <tb:TaskbarIcon.ContextMenu>
+                    <ContextMenu x:Name="TrayMenu">
+                        <MenuItem Header="{Binding [tray.show], Source={StaticResource Loc}}" Click="OnTrayShow" />
+                        <MenuItem Header="{Binding TrayToggleText}" IsEnabled="{Binding TrayToggleEnabled}"
+                                  Click="OnTrayToggle" />
+                        <MenuItem Header="{Binding TrayPauseText}"
+                                  Visibility="{Binding TrayPauseVisible, Converter={StaticResource BoolToVis}}"
+                                  Click="OnTrayPause" />
+                        <Separator />
+                        <MenuItem Header="{Binding [tray.exit], Source={StaticResource Loc}}" Click="OnTrayExit" />
+                    </ContextMenu>
+                </tb:TaskbarIcon.ContextMenu>
+            </tb:TaskbarIcon>
+        </Grid>
+    </Border>
+</Window>

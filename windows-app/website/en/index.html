@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicaRec — Free, Lightweight Screen Recorder for Windows</title>
+<meta name="description" content="MicaRec is a free, lightweight screen recorder for Windows. Portable, ad-free, nothing leaves your machine. Fullscreen / region / window recording, GPU acceleration, MP4 / MKV / GIF output.">
+<link rel="stylesheet" href="../css/common.css">
+<style>
+  /* ── Home page styles (shared styles in ../css/common.css) ── */
+  .btn {
+    display: inline-block; background: var(--blue); color: #fff; text-decoration: none;
+    padding: 10px 26px; border-radius: 10px; font-size: 15px; font-weight: 500; transition: opacity .15s;
+  }
+  .btn:hover { opacity: .88; }
+  .btn.red { background: var(--red); font-size: 16px; padding: 12px 34px; }
+
+  /* Hero */
+  header { text-align: center; padding: 76px 0 56px; background: radial-gradient(600px 300px at 50% 0, rgba(62,139,255,.14), transparent); }
+  header .logo { width: 84px; height: 84px; display: block; margin: 0 auto; }
+  header h1 { font-size: 40px; margin: 18px 0 4px; }
+  header .slogan { color: var(--sub); font-size: 17px; }
+  header .desc { color: var(--sub); font-size: 15px; max-width: 560px; margin: 14px auto 0; }
+  .dl { margin-top: 28px; display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .meta { color: var(--sub); font-size: 13px; margin-top: 12px; }
+  .meta span { margin: 0 8px; }
+
+  /* App illustration (drawn in pure CSS) */
+  .shot {
+    max-width: 640px; margin: 44px auto 0; background: linear-gradient(180deg, #16203a, #101828);
+    border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 0;
+    box-shadow: 0 24px 60px rgba(0,0,0,.45); text-align: left;
+  }
+  .shot .bar { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .shot .bar i { width: 10px; height: 10px; border-radius: 50%; background: #2b3a52; }
+  .shot .bar i:nth-child(1) { background: #3a4a6b; } .shot .bar i:nth-child(2) { background: #2c3a58; }
+  .shot .bar i:nth-child(3) { background: var(--red); }
+  .shot .bar b { margin-left: 8px; font-size: 12px; color: var(--sub); font-weight: 500; }
+  .shot .view { position: relative; height: 210px; background: #0d1424; border: 1px solid var(--line); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  .shot .hud { position: absolute; top: 12px; right: 12px; background: rgba(13,18,32,.85); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 11px; color: var(--sub); }
+  .shot .hud b { display: block; color: var(--text); font-size: 11px; margin-bottom: 4px; font-weight: 600; }
+  /* Bottom action bar (mirrors the app: status left, clock pill + red record button right) */
+  .shot .foot {
+    display: flex; justify-content: space-between; align-items: center;
+    margin: 0 -14px; padding: 11px 18px; border-top: 1px solid var(--line);
+    font-size: 11.5px; color: #64748e;
+  }
+  .shot .stat { display: flex; align-items: center; gap: 6px; }
+  .shot .stat i { width: 7px; height: 7px; border-radius: 50%; background: #3fae6a; }
+  .shot .ctrl { display: flex; align-items: center; gap: 10px; }
+  .shot .clock {
+    font-family: Consolas, "Courier New", monospace; font-size: 13.5px; color: #dfe6f2;
+    background: #131c30; border: 1px solid var(--line); border-radius: 9px; padding: 5px 13px;
+  }
+  .shot .rec { display: flex; align-items: center; gap: 8px; background: var(--red); color: #fff; font-size: 12.5px; padding: 8px 20px; border-radius: 9px; min-width: 96px; justify-content: center; box-sizing: border-box; }
+  .shot .rec i { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+
+  /* Features */
+  section { padding: 64px 0 8px; }
+  section h2 { text-align: center; font-size: 26px; }
+  section .sub2 { text-align: center; color: var(--sub); font-size: 14px; margin: 8px 0 34px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .card h3 { font-size: 16px; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+  .card p { color: var(--sub); font-size: 14px; }
+  .ic { width: 34px; height: 34px; border-radius: 9px; background: rgba(62,139,255,.14); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .ic svg { width: 18px; height: 18px; stroke: var(--blue); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Three steps */
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .step b { display: inline-block; font-size: 13px; color: var(--blue); border: 1px solid rgba(62,139,255,.35); border-radius: 8px; padding: 2px 10px; margin-bottom: 12px; font-weight: 500; }
+  .step h3 { font-size: 16px; margin-bottom: 6px; }
+  .step p { color: var(--sub); font-size: 14px; }
+
+  /* Highlights */
+  .why { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .badge { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; text-align: center; }
+  .badge b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .badge span { color: var(--sub); font-size: 13px; }
+
+  /* FAQ accordion (native details, no JS) */
+  .qa details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 20px; margin-bottom: 10px; transition: background .15s; }
+  .qa details[open] { background: #16203a; }
+  .qa summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 15px 0; font-size: 15px; font-weight: 500; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa summary::after { content: "+"; color: var(--sub); font-size: 20px; font-weight: 400; flex: none; margin-left: 14px; transition: transform .15s; }
+  .qa details[open] summary::after { transform: rotate(45deg); }
+  .qa .a { color: var(--sub); font-size: 14px; padding-bottom: 15px; }
+  .qa .a a { color: var(--blue); text-decoration: none; }
+  .more { text-align: center; margin-top: 18px; }
+  .more a { color: var(--blue); text-decoration: none; font-size: 14px; }
+
+  /* Bottom download CTA */
+  .cta { text-align: center; padding: 58px 24px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .cta h2 { font-size: 26px; }
+  .cta p { color: var(--sub); font-size: 14px; margin: 8px 0 22px; }
+
+  /* Small screens: hero & illustration (nav rules live in common.css) */
+  @media (max-width: 720px) {
+    header { padding: 52px 0 40px; }
+    header h1 { font-size: 30px; }
+    header .logo { width: 68px; height: 68px; }
+    section { padding: 48px 0 4px; }
+    section h2 { font-size: 22px; }
+    .shot { margin-top: 32px; }
+    .shot .view { height: 170px; }
+    .shot .hud { top: 8px; right: 8px; padding: 6px 8px; font-size: 10px; }
+    .shot .hud b { font-size: 10px; }
+    .shot .foot { padding: 10px 12px; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="site-nav"></div>
+
+<header>
+  <div class="wrap">
+    <img class="logo" src="../micarec.png" alt="MicaRec">
+    <h1>MicaRec</h1>
+    <div class="slogan">Free, lightweight screen recording for Windows</div>
+    <p class="desc">No installation, no ads, nothing leaves your machine — every recording happens locally. Open it and record; anyone can pick it up in a minute.</p>
+    <div class="dl">
+      <a class="btn red" href="download.html">⬇ Free Download (Windows)</a>
+    </div>
+    <div class="meta">v1.26 <span>·</span> Portable <span>·</span> ~110 MB zip <span>·</span> Windows 10 / 11</div>
+
+    <!-- App illustration (pure CSS) -->
+    <div class="shot" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><b>MicaRec</b></div>
+      <div class="view">
+        <div class="hud"><b>Recording Settings</b>Fullscreen - Balanced - 30 fps - MP4<br>Audio: System sound</div>
+        <span style="color:#4a5670; font-size:12px;">Preview</span>
+      </div>
+      <div class="foot">
+        <span class="stat"><i></i>Ready</span>
+        <div class="ctrl">
+          <span class="clock">00:00:00</span>
+          <span class="rec"><i></i>Start Recording</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Features</h2>
+    <p class="sub2">Everything you need to record — nothing you don't</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span>Fullscreen / Region / Window</h3>
+        <p>Three capture modes to choose from, with display picking on multi-monitor setups. Record exactly what you want.</p>
+      </div>
+      <div class="card">
+        <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>GPU Acceleration</h3>
+        <p>NVIDIA / Intel / AMD hardware encoding keeps recording smooth while easing the load on your CPU.</p>
+      </div>
+      <div class="card">
+        <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8zM2 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg></span>MP4 / MKV / GIF</h3>
+        <p>Exports mainstream formats directly, with adjustable quality (low / balanced / high) and frame rate.</p>
+      </div>
+      <div class="card">
+        <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg></span>System Audio + Microphone</h3>
+        <p>Capture system sound, your microphone, or both mixed — with device selection.</p>
+      </div>
+      <div class="card">
+        <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>Webcam Picture-in-Picture</h3>
+        <p>Overlay your camera in one click; pair it with click effects to make tutorials shine.</p>
+      </div>
+      <div class="card">
+        <h3><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9h1M10 9h1M14 9h1M18 9h.01M7 13h1M11 13h1M15 13h1M8 17h8"/></svg></span>Hotkeys + Tray</h3>
+        <p>Global hotkeys to start / pause / stop, and it sits quietly in the tray, always ready.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Start Recording in Three Steps</h2>
+    <p class="sub2">No tutorial needed — it just works</p>
+    <div class="steps">
+      <div class="step"><b>Step 1</b><h3>Open the app</h3><p>Fully portable — double-click and go. The main window is just a preview and one red button.</p></div>
+      <div class="step"><b>Step 2</b><h3>Pick a range</h3><p>Fullscreen, region, or window — set audio and quality once and it's remembered.</p></div>
+      <div class="step"><b>Step 3</b><h3>Hit record</h3><p>Pause or stop anytime. Recordings save automatically, with one-click folder access.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Lightweight, for a Reason</h2>
+    <p class="sub2">All the effort goes into the recording itself</p>
+    <div class="why">
+      <div class="badge"><b>Portable</b><span>Double-click to run, delete to uninstall</span></div>
+      <div class="badge"><b>No Ads</b><span>A clean interface, no interruptions</span></div>
+      <div class="badge"><b>No Watermark</b><span>Never, under any setting</span></div>
+      <div class="badge"><b>Data Stays Local</b><span>Everything is recorded on your machine</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>FAQ</h2>
+    <p class="sub2">A few of the questions we get most</p>
+    <div class="qa">
+      <details open>
+        <summary>Is the app really free?</summary>
+        <div class="a">Yes. Completely free — no ads, no watermark, no time limit, and no account required.</div>
+      </details>
+      <details>
+        <summary>My recording has no sound</summary>
+        <div class="a">Pick the source in Settings → Audio: system sound, microphone, or both mixed — and make sure the device isn't muted.</div>
+      </details>
+      <details>
+        <summary>The recording stutters</summary>
+        <div class="a">Enable GPU acceleration, set quality to Balanced and frame rate to 30 — most PCs then record smoothly.</div>
+      </details>
+      <details>
+        <summary>Where are recordings saved?</summary>
+        <div class="a">In your Videos folder by default (customizable); click "Open Folder" after recording to jump right there.</div>
+      </details>
+    </div>
+    <div class="more"><a href="faq.html">See all FAQs →</a></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="cta">
+      <h2>Start Your First Recording Now</h2>
+      <p>Free · Portable · No watermark · Windows 10 / 11</p>
+      <a class="btn red" href="download.html">⬇ Free Download (Windows)</a>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

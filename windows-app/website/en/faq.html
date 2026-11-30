@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ — MicaRec</title>
+<meta name="description" content="MicaRec FAQ: downloading, recording, audio settings, output formats and more — answered one by one.">
+<link rel="stylesheet" href="../css/common.css">
+<style>
+  /* ── FAQ page styles (shared styles in ../css/common.css) ── */
+  .wrap { max-width: 860px; }
+
+  /* Page header */
+  header { text-align: center; padding: 58px 0 8px; background: radial-gradient(600px 300px at 50% 0, rgba(62,139,255,.14), transparent); }
+  header h1 { font-size: 34px; }
+  header p { color: var(--sub); font-size: 15px; margin-top: 8px; }
+
+  /* FAQ accordion (native details, no JS) */
+  main { padding-bottom: 30px; }
+  .cat { margin: 34px 0 12px; font-size: 13px; color: var(--blue); font-weight: 600; letter-spacing: 2px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 20px; margin-bottom: 10px; transition: background .15s; }
+  details[open] { background: #16203a; }
+  summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 15px 0; font-size: 15px; font-weight: 500; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--sub); font-size: 20px; font-weight: 400; flex: none; margin-left: 14px; transition: transform .15s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  .a { color: var(--sub); font-size: 14px; padding-bottom: 16px; max-width: 720px; }
+  .a a { color: var(--blue); text-decoration: none; }
+  .more { text-align: center; color: var(--sub); font-size: 13.5px; margin-top: 30px; }
+  .more a { color: var(--blue); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div id="site-nav"></div>
+
+<header>
+  <div class="wrap">
+    <h1>FAQ</h1>
+    <p>Download, recording, audio, output — everything you want to know</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="cat">Getting Started</div>
+  <details open>
+    <summary>Is the app really free?</summary>
+    <div class="a">Yes. MicaRec is completely free — no ads, no watermark, no recording time limit, and no account required.</div>
+  </details>
+  <details>
+    <summary>How do I download and run it? Is installation needed?</summary>
+    <div class="a">Grab it from the <a href="download.html">download page</a> — pick a mirror, unzip, then double-click MicaRec.exe. Fully portable: no installer, no registry; deleting the folder uninstalls it completely.</div>
+  </details>
+  <details>
+    <summary>Which systems are supported?</summary>
+    <div class="a">Windows 10 / Windows 11 (64-bit).</div>
+  </details>
+  <details>
+    <summary>Is my recording uploaded anywhere?</summary>
+    <div class="a">No. All recording and processing happens on your machine — the app never uploads any of your data.</div>
+  </details>
+
+  <div class="cat">Recording</div>
+  <details>
+    <summary>What can I record?</summary>
+    <div class="a">Fullscreen, any region, or a specific window — and on multi-monitor setups you can pick which display to record.</div>
+  </details>
+  <details>
+    <summary>The recording stutters or drops frames</summary>
+    <div class="a">Enable GPU hardware acceleration in Settings (NVIDIA / Intel / AMD supported), set quality to "Balanced" and frame rate to 30 — most PCs then record smoothly.</div>
+  </details>
+  <details>
+    <summary>Can I overlay my webcam?</summary>
+    <div class="a">Yes. With webcam picture-in-picture enabled, your camera feed is layered over the screen recording as a small window — great for tutorials, especially with click effects.</div>
+  </details>
+  <details>
+    <summary>How do I pause and resume?</summary>
+    <div class="a">Both the main window and the tray menu have a "Pause" button during recording. Global hotkeys work too — even when minimized to the tray.</div>
+  </details>
+
+  <div class="cat">Audio</div>
+  <details>
+    <summary>My recording has no sound</summary>
+    <div class="a">Choose your sources in Settings → Audio: system sound (game/video audio), microphone, or both mixed — and make sure the device isn't muted.</div>
+  </details>
+  <details>
+    <summary>Can I record only my microphone narration?</summary>
+    <div class="a">Yes — tick the microphone as the only audio source. Ideal for narrated walkthroughs.</div>
+  </details>
+
+  <div class="cat">Output</div>
+  <details>
+    <summary>Where are recordings saved?</summary>
+    <div class="a">In your system "Videos" folder by default (change it in Settings). Click "Open Folder" right after recording to jump there.</div>
+  </details>
+  <details>
+    <summary>Which formats and quality levels are supported?</summary>
+    <div class="a">MP4, MKV and GIF. Quality (low / balanced / high) and frame rate (30 / 60) are both adjustable.</div>
+  </details>
+  <details>
+    <summary>Are there watermarks?</summary>
+    <div class="a">None. No watermark is ever added, under any setting.</div>
+  </details>
+  <details>
+    <summary>Files are too large — how do I shrink them?</summary>
+    <div class="a">Set quality to "Balanced" or "Low" with 30 fps to cut size significantly. GIF only suits short clips — use MP4 for longer content.</div>
+  </details>
+
+  <div class="cat">Other</div>
+  <details>
+    <summary>How do I contact the author with problems or suggestions?</summary>
+    <div class="a">Message "电脑小百科" on <a href="https://space.bilibili.com/595098830" target="_blank" rel="noopener">Bilibili</a> or <a href="https://v.douyin.com/9DHE-6tRfZo/" target="_blank" rel="noopener">Douyin</a> — the About window in the app links straight to those pages too.</div>
+  </details>
+
+  <div class="more">Didn't find your answer? <a href="index.html">Head back to the home page</a> to download, or message the author directly.</div>
+</main>
+
+<div id="site-footer"></div>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

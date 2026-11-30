@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — MicaRec</title>
+<meta name="description" content="Reach the MicaRec author: message us on Bilibili or Douyin, or check the FAQ first for quick answers.">
+<link rel="stylesheet" href="../css/common.css">
+<style>
+  /* ── Contact page styles (shared styles in ../css/common.css) ── */
+  .wrap { max-width: 860px; }
+
+  /* Page header */
+  header { text-align: center; padding: 58px 0 8px; background: radial-gradient(600px 300px at 50% 0, rgba(62,139,255,.14), transparent); }
+  header h1 { font-size: 34px; }
+  header p { color: var(--sub); font-size: 15px; margin-top: 8px; }
+
+  /* Contact cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 40px; }
+  .ccard {
+    display: block; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px 24px 20px; text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s;
+  }
+  .ccard:hover { border-color: rgba(62,139,255,.55); transform: translateY(-2px); }
+  .ccard b { display: block; font-size: 16px; margin-bottom: 6px; }
+  .ccard span { display: block; color: var(--sub); font-size: 13.5px; min-height: 42px; }
+  .ccard em { display: block; font-style: normal; color: var(--blue); font-size: 13.5px; margin-top: 12px; }
+  .note { max-width: 640px; margin: 36px auto 0; text-align: center; color: var(--sub); font-size: 13.5px; line-height: 1.9; }
+</style>
+</head>
+<body>
+
+<div id="site-nav"></div>
+
+<header>
+  <div class="wrap">
+    <h1>Contact</h1>
+    <p>Feedback, suggestions, or just saying hi — all welcome</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="cards">
+    <a class="ccard" href="https://space.bilibili.com/595098830" target="_blank" rel="noopener">
+      <b>Bilibili · 电脑小百科</b>
+      <span>Send a DM or ask in the comments — app updates land here first.</span>
+      <em>Visit Bilibili →</em>
+    </a>
+    <a class="ccard" href="https://v.douyin.com/9DHE-6tRfZo/" target="_blank" rel="noopener">
+      <b>Douyin · 电脑小百科</b>
+      <span>Short tutorials and tips, updated regularly. DMs are open.</span>
+      <em>Visit Douyin →</em>
+    </a>
+    <a class="ccard" href="faq.html">
+      <b>FAQ</b>
+      <span>Download, recording, audio and output questions — answered here, usually faster.</span>
+      <em>View FAQ →</em>
+    </a>
+  </div>
+  <p class="note">
+    Found a bug or have an idea? Message the author "电脑小百科" via the channels above.
+    Replies may take a little while — thanks for your patience. The "About" window inside the app
+    links straight to the author's pages too.
+  </p>
+</main>
+
+<div id="site-footer"></div>
+<script src="../js/common.js"></script>
+
+</body>
+</html>

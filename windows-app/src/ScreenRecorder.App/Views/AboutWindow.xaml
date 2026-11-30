@@ -1,0 +1,252 @@
+<Window x:Class="ScreenRecorder.App.Views.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="{Binding [sw.about], Source={StaticResource Loc}}" Width="880" Height="700"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        Background="{StaticResource BgGradientBrush}"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        FontFamily="./Assets/Fonts/#Noto Sans CJK SC, ./Assets/Fonts/#Noto Sans Symbols 2, ./Assets/Fonts/#Noto Sans Math" FontSize="13" Language="zh-CN">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="42" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1"
+                            CornerRadius="0" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- 卡片标题统一用 App.xaml 的 CardTitle（发光色条 + 15/Bold），此处不再本地复刻，避免与设置窗口两种观感 -->
+        <!-- 区块间淡分割线：620 宽居中 -->
+        <Style x:Key="SepLine" TargetType="Rectangle">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Width" Value="620" />
+            <Setter Property="Fill" Value="#1AFFFFFF" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,9" />
+        </Style>
+        <!-- 特性胶囊：轻量描边小圆片，WrapPanel 居中换行 -->
+        <Style x:Key="ChipBorder" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource BgInputBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="Margin" Value="3,3" />
+        </Style>
+        <DataTemplate x:Key="ChipTemplate">
+            <Border Style="{StaticResource ChipBorder}">
+                <TextBlock Text="{Binding}" FontSize="11"
+                           Foreground="{StaticResource SecondaryBrush}" />
+            </Border>
+        </DataTemplate>
+        <!-- 底部“返回”主按钮：与设置窗口 SoftPrimaryButton 同一观感（本地定义，避免跨窗口引用不存在的资源） -->
+        <Style x:Key="SoftPrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Padding" Value="24,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="#593E8BFF" BorderThickness="1"
+                                CornerRadius="{StaticResource RadiusSm}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentBrush}" />
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="RenderTransform">
+                                    <Setter.Value><TranslateTransform Y="1" /></Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- 与设置窗口一致的无边框深色窗口、同宽高：渐变背景 + DWM 圆角 -->
+    <Border Background="Transparent" BorderThickness="0" CornerRadius="0">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="42" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- 自定义标题栏：Logo + 标题 + 关闭按钮 -->
+            <Grid Background="Transparent">
+                <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+                    <Image Source="/Assets/micarec.png" Width="18" Height="18" Margin="0,0,9,0"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Text="MicaRec · 轻录屏" FontSize="15" FontWeight="Bold"
+                               Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding [sw.about], Source={StaticResource Loc}}" FontSize="13"
+                               Foreground="{StaticResource SecondaryBrush}" VerticalAlignment="Center"
+                               Margin="10,1,0,0" />
+                </StackPanel>
+                <Button x:Name="CloseBtn" Style="{StaticResource TitleCloseButton}" Content="&#xE8BB;" HorizontalAlignment="Right"
+                        Margin="0,0,6,0"
+                        ToolTip="{Binding [mw.close.tip], Source={StaticResource Loc}}"
+                        Click="OnClose" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="30,12,30,16">
+
+                    <!-- 品牌区：Logo + 名称 + 版本徽章 + slogan -->
+                    <StackPanel HorizontalAlignment="Center" Margin="0,4,0,10">
+                        <Image Source="/Assets/micarec.png" Width="56" Height="56" HorizontalAlignment="Center"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                            <TextBlock Text="MicaRec · 轻录屏" FontSize="22" FontWeight="Bold"
+                                       Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" />
+                            <Border Background="{StaticResource BgInputBrush}"
+                                    BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1"
+                                    CornerRadius="6" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding VersionText}" FontSize="11"
+                                           Foreground="{StaticResource MutedBrush}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding [app.slogan], Source={StaticResource Loc}}" FontSize="13"
+                                   Foreground="{StaticResource SecondaryBrush}"
+                                   HorizontalAlignment="Center" Margin="0,6,0,0" />
+                    </StackPanel>
+
+                    <!-- ─ 分割线 ─ -->
+                    <Rectangle Style="{StaticResource SepLine}" />
+
+                    <!-- 一句话介绍：居中窄栏 -->
+                    <TextBlock Text="{Binding [about.desc], Source={StaticResource Loc}}"
+                               FontSize="13" LineHeight="22" TextWrapping="Wrap" TextAlignment="Center"
+                               MaxWidth="620" HorizontalAlignment="Center"
+                               Foreground="{StaticResource TextBrush}" />
+
+                    <!-- 特性胶囊：居中换行 -->
+                    <ItemsControl ItemsSource="{Binding FeatureChips}"
+                                  ItemTemplate="{StaticResource ChipTemplate}"
+                                  HorizontalAlignment="Center" Margin="0,8,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+
+                    <!-- ─ 分割线 ─ -->
+                    <Rectangle Style="{StaticResource SepLine}" />
+
+                    <!-- 作者名片：头像 | 名称+描述+链接 | 关注按钮 -->
+                    <Border Style="{StaticResource Card}" Padding="18,14" Width="620"
+                            HorizontalAlignment="Center">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <!-- 作者头像：圆形裁剪（ImageBrush 随 Border 圆角裁边） -->
+                            <Border Width="64" Height="64" CornerRadius="32"
+                                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="/Assets/author-avatar.png" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="15,0,10,0" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="电脑小百科" FontSize="17" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding [about.author], Source={StaticResource Loc}}"
+                                               FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                               VerticalAlignment="Center" Margin="8,2,0,0" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding [about.author.desc], Source={StaticResource Loc}}"
+                                           FontSize="13" Foreground="{StaticResource SecondaryBrush}"
+                                           Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <TextBlock FontSize="13">
+                                        <Hyperlink NavigateUri="https://space.bilibili.com/595098830"
+                                                   RequestNavigate="OnNavigateWebsite"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   TextDecorations="{x:Null}">
+                                            <Run Text="{Binding [about.link.bili], Source={StaticResource Loc}, Mode=OneWay}" />
+                                        </Hyperlink>
+                                    </TextBlock>
+                                    <TextBlock Text="·" FontSize="13" Foreground="{StaticResource MutedBrush}"
+                                               Margin="8,0" VerticalAlignment="Center" />
+                                    <TextBlock FontSize="13">
+                                        <Hyperlink NavigateUri="https://v.douyin.com/9DHE-6tRfZo/"
+                                                   RequestNavigate="OnNavigateWebsite"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   TextDecorations="{x:Null}">
+                                            <Run Text="{Binding [about.link.dy], Source={StaticResource Loc}, Mode=OneWay}" />
+                                        </Hyperlink>
+                                    </TextBlock>
+                                    <TextBlock Text="·" FontSize="13" Foreground="{StaticResource MutedBrush}"
+                                               Margin="8,0" VerticalAlignment="Center" />
+                                    <TextBlock FontSize="13">
+                                        <Hyperlink NavigateUri="https://t123.cc.cd/" RequestNavigate="OnNavigateWebsite"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   TextDecorations="{x:Null}">
+                                            t123.cc.cd
+                                        </Hyperlink>
+                                    </TextBlock>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <Button Style="{StaticResource GhostButton}" Padding="13,6" FontSize="13"
+                                        HorizontalAlignment="Stretch"
+                                        Content="{Binding [about.follow], Source={StaticResource Loc}}"
+                                        Click="OnFollowAuthor" />
+                                <Button Style="{StaticResource GhostButton}" Padding="13,6" FontSize="13"
+                                        HorizontalAlignment="Stretch" Margin="0,6,0,0"
+                                        Content="{Binding [about.follow.dy], Source={StaticResource Loc}}"
+                                        Click="OnFollowDouyin" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- 作者寄语卡片：色条标题 + 分割线 + 正文（与作者卡同风格） -->
+                    <Border Style="{StaticResource Card}" Padding="18,14" Width="620"
+                            HorizontalAlignment="Center" Margin="0,10,0,0">
+                        <StackPanel>
+                            <ContentControl Style="{StaticResource CardTitle}"
+                                            Content="{Binding [about.thanks.title], Source={StaticResource Loc}}" />
+                            <Rectangle Height="1" Fill="#1AFFFFFF" Margin="0,0,0,10" />
+                            <TextBlock Text="{Binding [about.thanks], Source={StaticResource Loc}}"
+                                       FontSize="13" LineHeight="23" TextWrapping="Wrap"
+                                       Foreground="{StaticResource SecondaryBrush}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 底部：返回主界面（与设置窗口一致的底部按钮区，保证每个窗口都能回到主界面） -->
+            <Border Grid.Row="2" Background="#05FFFFFF"
+                    BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,1,0,0"
+                    Padding="22,11,22,12">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource SoftPrimaryButton}" Width="120" Height="38"
+                            Content="{Binding [about.back], Source={StaticResource Loc}}"
+                            Click="OnClose" IsDefault="True" IsCancel="True" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
